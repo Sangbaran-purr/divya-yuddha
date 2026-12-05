@@ -20,6 +20,14 @@ if (sIdx < 0 || eIdx < 0) { console.error('build: ENGINE markers not found in in
 const sEnd = html.indexOf('-->', sIdx) + 3;                 // end of the START comment
 const block = `\n<script>\n${engine}\n</script>\n`;
 html = html.slice(0, sEnd) + block + html.slice(eIdx);
+// HALL-CARDS-1 stage 0 — the shared deck rules (src/deckrules.js) are inlined the same way, between their own markers.
+const deckrules = fs.readFileSync(path.join(__dirname, 'deckrules.js'), 'utf8').replace(/\s+$/, '');
+const DSTART = '<!-- DECKRULES:START';
+const DEND   = '<!-- DECKRULES:END -->';
+const dS = html.indexOf(DSTART), dE = html.indexOf(DEND);
+if (dS < 0 || dE < 0) { console.error('build: DECKRULES markers not found in index.html'); process.exit(1); }
+const dSEnd = html.indexOf('-->', dS) + 3;
+html = html.slice(0, dSEnd) + `\n<script>\n${deckrules}\n</script>\n` + html.slice(dE);
 fs.writeFileSync(htmlPath, html);
 
-console.log(`build: inlined ${engine.split('\n').length} lines of engine.js into index.html`);
+console.log(`build: inlined ${engine.split('\n').length} lines of engine.js and ${deckrules.split('\n').length} lines of deckrules.js into index.html`);

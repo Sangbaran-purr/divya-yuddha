@@ -272,6 +272,14 @@ N4  The thin client after BW3: retire it for play (the Hall's
     walk are sealed; never before.
 N5  Wire deck law (X2): base decks only until ruled otherwise -
     proposed YES.
+    AMENDED 2026-12-05 (HALL-CARDS-1, owner ruling 5 of 2 Dec
+    2026): N5 is LIFTED for bought cards. The rule:
+    Only wave cards bought from the Store or the card sale can be put in a deck. Cards earned in the game stay on hold.
+    "Bought" = minted by the Store (the USD card store) or the
+    card sale (WaveCardSale), whoever holds the card now; the
+    first seven tokens count through the owner's paid list. The
+    deck rules are shared by the Forge and the match server
+    (src/deckrules.js). Staked tables first, free tables later.
 N6  Whether wire matches ever grant rewards (F6 says not now).
 
 =====================================================
