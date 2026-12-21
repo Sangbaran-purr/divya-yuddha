@@ -123,6 +123,26 @@
         "litH": 150,
         "maxStretch": 1.5
       }
+    },
+    "sanjivani": {
+      "spec": "effects/sanjivani/manifest.json",
+      "replaces": "sprSanjivani",
+      "moment": "passive",
+      "anchor": "the theft, crossing both halves (WAVE1-CLIPS-1 batch 3, owner rulings 21 Dec 2026 - this card's exception to the one-half rule): the whole picture at fit, the vortex over the losing side, the pod aimed at the landing slot (the end of the caster's row); on a phone the clip row midRow on the board's middle line",
+      "note": "ONE CLIP PER SEAT, both upright (an effect is never shown upside down): this spec when the bottom seat casts; the 'opp' spec when the top seat casts (the computer, or the human opponent on the wire). The beat is the stolen Unit's arrival (the passive 'stolen' event): f052 here, f065 in the top seat's clip",
+      "hi": "effects/sanjivani_hi/manifest.json",
+      "hiAbovePx": 500,
+      "aspect": 1.773,
+      "opp": {
+        "spec": "effects/sanjivani_opp/manifest.json",
+        "replaces": "sprSanjivani",
+        "moment": "passive",
+        "anchor": "the theft, as the bottom seat's, from the top seat's own upright clip (the vortex low on the losing bottom row, the card frame high at the landing slot)",
+        "hi": "effects/sanjivani_opp_hi/manifest.json",
+        "hiAbovePx": 500,
+        "aspect": 1.782,
+        "wire": "fetched at match start for an Asura opponent whose hand is hidden (the staked road's faction pool); otherwise when the card enters the opponent's hand"
+      }
     }
   },
   "pinned": {

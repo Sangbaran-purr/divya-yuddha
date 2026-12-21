@@ -194,6 +194,7 @@
     var T = glow ? afterglowTimeline(spec.chain, spec.clips, SPEED[mode], opts.choreoSpeed) : chained ? chainTimeline(spec.chain, spec.clips, SPEED[mode], opts.choreoSpeed) : arming ? armingTimeline(spec, SPEED[mode], opts.choreoSpeed) : timeline(spec, SPEED[mode], opts.choreoSpeed);
     var clip = !!(b.cast && (b.strike || arming)) && mode !== 'reduced', segments = [], cues = [];
     var HALF_PLACES = { 'enemy-half-centre': 'enemy-half', 'enemy-half-top': 'enemy-half-top', 'enemy-half-bottom': 'enemy-half-bottom', 'caster-half-bottom': 'caster-half-bottom', 'caster-half-centre': 'caster-half', 'enemy-board-row': 'enemy-board', 'caster-board-row': 'caster-board' };   // WAVE1-CLIPS-1 batch 2: + the caster's own half, centred; REBUILD: + the board-sized plates
+    HALF_PLACES.theft = 'theft';   // WAVE1-CLIPS-1 batch 3: the theft plate (Sanjivani Corruption) crosses both halves
     if (clip && glow) segments.push({ role: 'strike', clip: 0, start: T.strikeStart, end: Math.min(T.strikeEnd, T.handoffAt), frameMs: T.frameMs, place: k.anchor, impact: spec.clips[0].impact },
                                     { role: 'afterglow', clip: 1, start: T.afterglowStart, end: T.afterglowEnd, frameMs: T.afterglowFrameMs, place: k.afterglowAnchor, impact: null });
     else if (clip && chained) segments.push({ role: 'invoke', clip: 0, start: T.invokeStart, end: T.handoffAt, frameMs: T.invokeFrameMs, place: 'caster-half' },
@@ -334,6 +335,25 @@
         // LAB-22: TOP-FLUSH — the plate's anchor (its top-centre) on the enemy half's TOP edge; a half that reports no top plays no clip (fail-open)
         // EXPORT-4: a height-capped plate needs the half's height (no height, no clip — it could not be kept inside the half)
         if (sg.place === 'enemy-half-top') return hh && target && hh.top != null && (!m.scaleRule.halfFraction || hh.w > 0) && (!m.scaleRule.heightCap || hh.h > 0) ? place(m, { cx: hh.cx, cy: hh.top, w: target.w, halfW: hh.w, halfH: hh.h }) : null;
+        // WAVE1-CLIPS-1 batch 3 (owner rulings, 21 Dec 2026) — THE THEFT: Sanjivani Corruption crosses both halves (this card's exception to the one-half
+        // rule), from the caster's seat's own upright clip. At fit (the whole picture inside the board) the vortex (m.theft.vortexBox) stays wholly inside the
+        // losing half; where that cannot hold at fit the plate shrinks just enough (the KAVACHA-ANCHOR order). On a wide board the aim point (m.theft.aim: the pod
+        // / the card frame) goes to the landing slot — one card-step past the caster's last Unit, where the engine pushes the stolen Unit — slid only as far as
+        // those two allow; on a phone the vortex's edge (m.theft.midRow) sits on the losing half's edge at the middle line. Nothing cut.
+        if (sg.place === 'theft') {
+          var tf = env.fieldOf ? env.fieldOf() : null, tt = m.theft, tc = p.casterSeat, tH = tc != null && env.halfOf ? env.halfOf(tc) : null, tL = tc != null && env.halfOf ? env.halfOf(1 - tc) : null;
+          if (!tf || !tt || !tt.vortexBox || !tH || !tL || !(tf.w > 0) || !(tf.h > 0) || tH.top == null || tL.top == null) return null;
+          var tvb = tt.vortexBox, trange = function (s2) { return [Math.max(0, tL.top - tvb.y0 * s2), Math.min(tf.h - m.cellSize.h * s2, tL.top + tL.h - tvb.y1 * s2)]; };
+          var ts = Math.min(tf.w / m.cellSize.w, tf.h / m.cellSize.h), tr = trange(ts);
+          if (tr[0] > tr[1]) { var ta = 0, tb = ts; for (var tk = 0; tk < 40; tk++) { var tm = (ta + tb) / 2; if (trange(tm)[0] <= trange(tm)[1]) ta = tm; else tb = tm; } ts = ta; tr = trange(ts); }
+          var tw = m.cellSize.w * ts, tht = m.cellSize.h * ts;
+          var tu = (env.unitsOf ? (env.unitsOf(tc) || []) : []).filter(function (c) { return c && c.w > 0; }), sx = tH.cx, sy = tH.cy;
+          if (tu.length) { var tz = tu[tu.length - 1]; sx = tz.cx + (tu.length > 1 ? tz.cx - tu[tu.length - 2].cx : tz.w * 1.08); sy = tz.cy; }
+          var ty = (env.wideBoard && env.wideBoard(m)) ? sy - tt.aim.y * ts : (tL.top < tH.top ? tL.top + tL.h : tL.top) - tt.midRow * ts;   // a phone: the vortex's edge on the losing half's edge
+          ty = Math.max(tr[0], Math.min(tr[1], ty));
+          var tx = Math.max(Math.min(0, tf.w - tw), Math.min(Math.max(0, tf.w - tw), sx - tt.aim.x * ts));
+          return { scale: ts, x: tx, y: ty, w: tw, h: tht };
+        }
         // WAVE1-CLIPS-1 REBUILD (owner rulings 2026-11-25 20:49): LARGE, ANCHORED ON ITS SIDE. The plate is as large as the board allows (it fits the
         // board's frame — FINAL ruling 2 (2026-11-25 23:29): "fit" on every screen); its main action (the manifest's anchor) sits over its
         // half's card row — the span of that half's Units — and the plate then slides toward the middle as far as keeps the picture inside the frame. It may

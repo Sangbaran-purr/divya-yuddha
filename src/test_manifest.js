@@ -29,7 +29,7 @@ const PIN = {
   inlinedEngine: 'd70e94b34248bf85c9a3bf00724a724e0997580fdadb16f3d8bfa753d79d8791',
   sprBrahmastra: 'ca7898c5da25a7ec39b5beb28fb5196e14f111a5d69b3b812f03b41bca80166a',
   unitLanding: 'cd4ed62d5f7b67d61599a5f7d6e67c0ab9606adea88bc08d3bf5a6636e813011',
-  effectPlayer: '5dc4047dbce226908489f9b9e7fb914828781906baa898742ef19fa50d201b05',   // WAVE1-CLIPS-1 (owner rulings 2026-11-25/26): the LAB-25 player + batch 1-2's half-plate span centring + the REBUILD's board-sized plates (FINAL ruling 2; KAVACHA-ANCHOR's order on a phone) + the large-screen cap (FINAL ruling 5) + the NO-CUT ruling's whole-in-half plate on a wide board (its constant, placement and clipped draw) — V9 proves that with those lines taken out it is ad4f573c2e2f… again
+  effectPlayer: '9f1a88fcd90cd83f5613d209ea30c0f20195ce67c206d63ca3f8c52c11aa0f79',   // WAVE1-CLIPS-1 batch 3 (owner rulings, 21 Dec 2026): + the theft plate (V9 takes it out with the rest); was 5dc4047dbce2… · WAVE1-CLIPS-1 (owner rulings 2026-11-25/26): the LAB-25 player + batch 1-2's half-plate span centring + the REBUILD's board-sized plates (FINAL ruling 2; KAVACHA-ANCHOR's order on a phone) + the large-screen cap (FINAL ruling 5) + the NO-CUT ruling's whole-in-half plate on a wide board (its constant, placement and clipped draw) — V9 proves that with those lines taken out it is ad4f573c2e2f… again
   effectPlayer25: 'ad4f573c2e2f23bac1be225a42da34290f0de7b216861dba72e29f62c5bee8c7',   // EXPORT-7 (the LAB-25 player, verbatim): the afterglow role, the strike-afterglow chain and its timeline, the second-segment handoff, divider-flush halves; EXPORT-6 3b6efc548057…: the arming and empowered-drain moments, height-fit, bottom-flush halves, the ready-anchored rise; EXPORT-5 5d3ba4b04935…: the beat gate (hold · cap · beat()); EXPORT-4 0be2d7225a54…: the fitted law + the card floor; EXPORT-3 shipped 3a780fe5ec52…, EXPORT-1 30219bcb370e…
   wireTypes: ['leap', 'mulligan', 'pass', 'play', 'shield'],
   // EXPORT-2: the nine actor modules and the faction effects, as certified in the manifestation lab when the export was built
@@ -83,6 +83,20 @@ const PIN = {
   },
 
   certifiedAssets98: '98895dcaa2c5bed748abab7f5bb9775d5efb3a237bd0b27d97318abb01f76f01',   // the NO-CUT ruling (owner, 2026-11-26 18:04): 102 files — the regenerated Nagastra and Tamasa (+ their large-screen sets) and Pavamana's and Kavacha's lit boxes
+  // WAVE1-CLIPS-1 · BATCH 3 (owner rulings, 21 Dec 2026) · THE CERTIFIED SET IS 102 + 8: Sanjivani Corruption's two seat clips (the bottom seat's and the top seat's, both
+  // upright) and their large-screen sets — byte-identical to the lab packs (hashes recorded here, never read from the lab — G2). The 102 reproduce their digest
+  // with all eight out and the registry without its sanjivani route; every earlier set the same way.
+  batch3Packs: {
+    'effects/sanjivani/atlas.webp': 'db5ebfe0c206f28f67564440a07599c51afbbc985525a7d7fd56e9b229da68d1',
+    'effects/sanjivani/manifest.json': '3c4fb9f1efcf9e0173ed5a87d2b9e28d1a6c0708d159195c175d3628a02728a6',
+    'effects/sanjivani_hi/atlas.webp': '25dbd58d7119b503efa98450fdd6d0e6ea9bc198ff128e811959f8c515b51964',
+    'effects/sanjivani_hi/manifest.json': '773a056765a1cab7af925e06582afd5eef1a8703e74cded28b109f6d43b9ae7f',
+    'effects/sanjivani_opp/atlas.webp': '04f2ca87b06fa8da218a04d2dbc7bcbfc5dedbae3116a6ced694a4088e9e9648',
+    'effects/sanjivani_opp/manifest.json': '869d3c1a0cc444a6d658df3c34e75417267510fcfd16fb6e1b3a43228269b2fb',
+    'effects/sanjivani_opp_hi/atlas.webp': 'dc03070064be4a345cd7a0326bb9533036190b75f53996206d5b1c8a44778f98',
+    'effects/sanjivani_opp_hi/manifest.json': '93fd3c4f4c76f3be3e6a5733dead348d34d763420f1efb3c68141bc9dc98b315',
+  },
+  certifiedAssets110: '6a3512f0e15fd48bf679bc4720919e2b952779f6ddddccb4dc5a1ce4043e7436',   // batch 3 (owner rulings, 21 Dec 2026): 110 files — + Sanjivani Corruption's eight pack files and its registry route
   pashupataV1: { 'effects/pashupata/atlas.webp': '2d0b7ff6f297efb59337e8e8329a7616a2678c8149a2d6c6605b647c931b50fc', 'effects/pashupata/manifest.json': '067e9c823b3b02291c1ab85276b62a396ab0423d87563b5c2f7bb130a1c7402b' },
 };
 const ROUTED = ['brahmastra', 'pashupata', 'sudarshana', 'vajra'];
@@ -115,7 +129,7 @@ function webpSize(b) {
 console.log('── R · the routing table (assets/manifest/registry.json) ──');
 {
   const routes = REG.routes || {};
-  ok('R1 · exactly eleven routes — Vajra, Sudarshana Chakra, Pashupatastra, (EXPORT-3) Brahmastra, (EXPORT-6) Vasuki Venom Strike, (EXPORT-7) Lanka Dahan, (WAVE1-CLIPS-1, rebuilt) Agneyastra, Pavamana and Dharma Kavacha, and (the NO-CUT ruling, 26 Nov 2026) the regenerated Nagastra and Tamasa (' + J(Object.keys(routes).sort()) + ')', J(Object.keys(routes).sort()) === J(ROUTED.concat(['venomstrike', 'lankadahan', 'agneyastra', 'pavamana', 'kavacha', 'nagastra', 'tamasa']).sort()));
+  ok('R1 · exactly twelve routes — Vajra, Sudarshana Chakra, Pashupatastra, (EXPORT-3) Brahmastra, (EXPORT-6) Vasuki Venom Strike, (EXPORT-7) Lanka Dahan, (WAVE1-CLIPS-1, rebuilt) Agneyastra, Pavamana and Dharma Kavacha, (the NO-CUT ruling, 26 Nov 2026) the regenerated Nagastra and Tamasa, and (batch 3, 21 Dec 2026) Sanjivani Corruption with its top-seat clip (' + J(Object.keys(routes).sort()) + ')', J(Object.keys(routes).sort()) === J(ROUTED.concat(['venomstrike', 'lankadahan', 'agneyastra', 'pavamana', 'kavacha', 'nagastra', 'tamasa', 'sanjivani']).sort()));
   ok('R2 · each route names the classic sprite it replaces and the beat it owns: vajra → sprVajra at the destroy, sudarshana → sprSudarshana at the passive (the bite), pashupata → sprPashupatastra and brahmastra → sprBrahmastra at the play (the cast)',
      routes.vajra && routes.vajra.replaces === 'sprVajra' && routes.vajra.moment === 'destroy' && routes.sudarshana && routes.sudarshana.replaces === 'sprSudarshana' && routes.sudarshana.moment === 'passive' &&
      routes.pashupata && routes.pashupata.replaces === 'sprPashupatastra' && routes.pashupata.moment === 'play' && routes.brahmastra && routes.brahmastra.replaces === 'sprBrahmastra' && routes.brahmastra.moment === 'play', J(routes));
@@ -161,8 +175,8 @@ const SPECS = {}, ALLFILES = [];
   const all = [], walk = (d) => fs.readdirSync(d).forEach((n) => { const q = path.join(d, n); if (fs.statSync(q).isDirectory()) walk(q); else all.push(path.relative(MAN, q)); });
   walk(MAN);
   const fxFiles = all.filter((f) => f.indexOf('effects/') === 0).sort();
-  ok('A4 · assets/manifest/effects holds exactly the two chains and the nineteen clips (WAVE1-CLIPS-1: + Agneyastra, Pavamana, Dharma Kavacha, the regenerated Nagastra and Tamasa, and their large-screen sets) (' + fxFiles.length + ' files, ' + (rows.reduce((a, r) => a + r.file, 0) / 1048576).toFixed(2) + ' MB of atlas) — the actors (EXPORT-2) are inventoried in H3',
-     J(fxFiles) === J(['effects/agneyastra/atlas.webp', 'effects/agneyastra/manifest.json', 'effects/agneyastra_hi/atlas.webp', 'effects/agneyastra_hi/manifest.json', 'effects/brahmastra/atlas.webp', 'effects/brahmastra/manifest.json', 'effects/kavacha/atlas.webp', 'effects/kavacha/manifest.json', 'effects/kavacha_hi/atlas.webp', 'effects/kavacha_hi/manifest.json', 'effects/lankadahan/chain.json', 'effects/lankadahan_fire/atlas.webp', 'effects/lankadahan_fire/manifest.json', 'effects/lankadahan_gold/atlas.webp', 'effects/lankadahan_gold/manifest.json', 'effects/nagastra/atlas.webp', 'effects/nagastra/manifest.json', 'effects/nagastra_hi/atlas.webp', 'effects/nagastra_hi/manifest.json', 'effects/pashupata/atlas.webp', 'effects/pashupata/manifest.json', 'effects/pavamana/atlas.webp', 'effects/pavamana/manifest.json', 'effects/pavamana_hi/atlas.webp', 'effects/pavamana_hi/manifest.json', 'effects/sudarshana/chain.json', 'effects/sudarshana_invoke/atlas.webp', 'effects/sudarshana_invoke/manifest.json',
+  ok('A4 · assets/manifest/effects holds exactly the two chains and the twenty-three clips (WAVE1-CLIPS-1: + Agneyastra, Pavamana, Dharma Kavacha, the regenerated Nagastra and Tamasa, and their large-screen sets; batch 3: + Sanjivani Corruption\'s two seat clips and their large-screen sets) (' + fxFiles.length + ' files, ' + (rows.reduce((a, r) => a + r.file, 0) / 1048576).toFixed(2) + ' MB of atlas) — the actors (EXPORT-2) are inventoried in H3',
+     J(fxFiles) === J(['effects/agneyastra/atlas.webp', 'effects/agneyastra/manifest.json', 'effects/agneyastra_hi/atlas.webp', 'effects/agneyastra_hi/manifest.json', 'effects/brahmastra/atlas.webp', 'effects/brahmastra/manifest.json', 'effects/kavacha/atlas.webp', 'effects/kavacha/manifest.json', 'effects/kavacha_hi/atlas.webp', 'effects/kavacha_hi/manifest.json', 'effects/lankadahan/chain.json', 'effects/lankadahan_fire/atlas.webp', 'effects/lankadahan_fire/manifest.json', 'effects/lankadahan_gold/atlas.webp', 'effects/lankadahan_gold/manifest.json', 'effects/nagastra/atlas.webp', 'effects/nagastra/manifest.json', 'effects/nagastra_hi/atlas.webp', 'effects/nagastra_hi/manifest.json', 'effects/pashupata/atlas.webp', 'effects/pashupata/manifest.json', 'effects/pavamana/atlas.webp', 'effects/pavamana/manifest.json', 'effects/pavamana_hi/atlas.webp', 'effects/pavamana_hi/manifest.json', 'effects/sanjivani/atlas.webp', 'effects/sanjivani/manifest.json', 'effects/sanjivani_hi/atlas.webp', 'effects/sanjivani_hi/manifest.json', 'effects/sanjivani_opp/atlas.webp', 'effects/sanjivani_opp/manifest.json', 'effects/sanjivani_opp_hi/atlas.webp', 'effects/sanjivani_opp_hi/manifest.json', 'effects/sudarshana/chain.json', 'effects/sudarshana_invoke/atlas.webp', 'effects/sudarshana_invoke/manifest.json',
                        'effects/sudarshana_strike/atlas.webp', 'effects/sudarshana_strike/manifest.json', 'effects/tamasa/atlas.webp', 'effects/tamasa/manifest.json', 'effects/tamasa_hi/atlas.webp', 'effects/tamasa_hi/manifest.json', 'effects/vajra/atlas.webp', 'effects/vajra/manifest.json',
                        'effects/venomstrike_flood/atlas.webp', 'effects/venomstrike_flood/manifest.json', 'effects/venomstrike_rise/atlas.webp', 'effects/venomstrike_rise/manifest.json']), J(fxFiles));   /* EXPORT-6: + Vasuki Venom Strike's rise and flood; EXPORT-7: + Lanka Dahan's chain, fire and gold */
   ALLFILES.push(...all);
@@ -599,15 +613,18 @@ const card = (id) => ({ id, n: id, t: 'astra' });
     // PASHU-V2: the earlier sets are reproduced with the v1 Pashupatastra pair substituted back (its recorded hashes)
     const fileSha = (f) => { const rel = path.relative(MAN, f); return rel === 'registry.json' ? null : (PIN.pashupataV1[rel] || sha(fs.readFileSync(f))); };
     const W1 = Object.keys(PIN.rebuildPacks), W1R = ['agneyastra', 'pavamana', 'kavacha', 'nagastra', 'tamasa'];   // WAVE1-CLIPS-1 (the rebuild): out of every earlier set
-    const digestOf = (out, drop) => sha(all.filter((f) => out.concat(W1).indexOf(path.relative(MAN, f)) < 0).map((f) => path.relative(MAN, f) + ' ' + (path.relative(MAN, f) === 'registry.json' ? sha(regWithout(drop.concat(W1R))) : fileSha(f))).join('\n'));
+    const B3 = Object.keys(PIN.batch3Packs), B3R = ['sanjivani'];   // WAVE1-CLIPS-1 batch 3: out of every earlier set
+    const digestOf = (out, drop) => sha(all.filter((f) => out.concat(W1, B3).indexOf(path.relative(MAN, f)) < 0).map((f) => path.relative(MAN, f) + ' ' + (path.relative(MAN, f) === 'registry.json' ? sha(regWithout(drop.concat(W1R, B3R))) : fileSha(f))).join('\n'));
     const digest82 = digestOf([], []);
-    const digest82p2 = sha(all.filter((f) => W1.indexOf(path.relative(MAN, f)) < 0).map((f) => path.relative(MAN, f) + ' ' + (path.relative(MAN, f) === 'registry.json' ? sha(regWithout(W1R)) : sha(fs.readFileSync(f)))).join('\n'));
+    const digest82p2 = sha(all.filter((f) => W1.concat(B3).indexOf(path.relative(MAN, f)) < 0).map((f) => path.relative(MAN, f) + ' ' + (path.relative(MAN, f) === 'registry.json' ? sha(regWithout(W1R.concat(B3R))) : sha(fs.readFileSync(f)))).join('\n'));
+    const digest102 = sha(all.filter((f) => B3.indexOf(path.relative(MAN, f)) < 0).map((f) => path.relative(MAN, f) + ' ' + (path.relative(MAN, f) === 'registry.json' ? sha(regWithout(B3R)) : sha(fs.readFileSync(f)))).join('\n'));
+    const b3ok = B3.length === 8 && B3.every((rel) => sha(fs.readFileSync(path.join(MAN, rel))) === PIN.batch3Packs[rel]);
     const wok = W1.every((rel) => sha(fs.readFileSync(path.join(MAN, rel))) === PIN.rebuildPacks[rel]);
     const v2ok = Object.keys(PIN.pashupataV2).every((rel) => sha(fs.readFileSync(path.join(MAN, rel))) === PIN.pashupataV2[rel]);
     const NEW7 = Object.keys(PIN.lankaPacks), NEW6 = Object.keys(PIN.vasukiPacks);
     const digest77 = digestOf(NEW7, ['lankadahan']), digest73 = digestOf(NEW7.concat(NEW6), ['lankadahan', 'venomstrike']);
-    ok('X1 · THE DESIGN FREEZE (owner, binding; WAVE1-CLIPS-1 makes it 82 → 102: the twenty pack files — the five clips (Agneyastra, Pavamana, Dharma Kavacha and the regenerated Nagastra and Tamasa) and their large-screen sets — byte-identical to the lab\'s: ' + wok + ', and the 82 reproduce their digest with them out and the registry without its five routes) — every certified file in assets/manifest — ' + all.length + ' atlases, manifests, the chains, the registry and the faction effects — is byte-identical to the certified set (digest ' + digest.slice(0, 12) + '…); PASHU-V2 replaces Pashupatastra\'s pack (atlas + manifest, each byte-identical to the lab\'s certified v2 pack: ' + v2ok + ') and, with the v1 pair substituted back, the 82 reproduce their EXPORT-7 digest (' + digest82.slice(0, 12) + '…); EXPORT-7 extends it 77 → 82 with Lanka Dahan\'s chain and its two packs, the 77 still reproduce their digest (' + digest77.slice(0, 12) + '…, the registry without its one new route) and the ORIGINAL 73 theirs (' + digest73.slice(0, 12) + '…)',
-       digest === PIN.certifiedAssets98 && all.length === 102 && wok && digest82p2 === PIN.certifiedAssets82p2 && v2ok && digest82 === PIN.certifiedAssets82 && digest77 === PIN.certifiedAssets77 && digest73 === PIN.certifiedAssets, J({ digest, digest82p2, digest82, digest77, digest73, v2ok, wok }));
+    ok('X1 · THE DESIGN FREEZE (owner, binding; batch 3 makes it 102 → 110: Sanjivani Corruption\'s eight pack files byte-identical to the lab\'s: ' + b3ok + ', and the 102 reproduce their digest with them out and the registry without its sanjivani route; WAVE1-CLIPS-1 made it 82 → 102: the twenty pack files — the five clips (Agneyastra, Pavamana, Dharma Kavacha and the regenerated Nagastra and Tamasa) and their large-screen sets — byte-identical to the lab\'s: ' + wok + ', and the 82 reproduce their digest with them out and the registry without its five routes) — every certified file in assets/manifest — ' + all.length + ' atlases, manifests, the chains, the registry and the faction effects — is byte-identical to the certified set (digest ' + digest.slice(0, 12) + '…); PASHU-V2 replaces Pashupatastra\'s pack (atlas + manifest, each byte-identical to the lab\'s certified v2 pack: ' + v2ok + ') and, with the v1 pair substituted back, the 82 reproduce their EXPORT-7 digest (' + digest82.slice(0, 12) + '…); EXPORT-7 extends it 77 → 82 with Lanka Dahan\'s chain and its two packs, the 77 still reproduce their digest (' + digest77.slice(0, 12) + '…, the registry without its one new route) and the ORIGINAL 73 theirs (' + digest73.slice(0, 12) + '…)',
+       digest === PIN.certifiedAssets110 && all.length === 110 && b3ok && digest102 === PIN.certifiedAssets98 && wok && digest82p2 === PIN.certifiedAssets82p2 && v2ok && digest82 === PIN.certifiedAssets82 && digest77 === PIN.certifiedAssets77 && digest73 === PIN.certifiedAssets, J({ digest, digest102, digest82p2, digest82, digest77, digest73, v2ok, wok, b3ok }));
 
     // the player on a fake clock: every drawn cell with its time, and the cues as they fired
     const RATE = 1000 / 60;
@@ -939,8 +956,8 @@ const card = (id) => ({ id, n: id, t: 'astra' });
        (() => { const su = loadSpec(REG.routes.sudarshana.spec); return EC.validateChain(su.chain, su.clips).ok; })());
 
     // Z3 · registration only
-    ok('Z3 · REGISTRATION ONLY: the registry gains exactly one route (lankadahan; WAVE1-CLIPS-1 then appends agneyastra, pavamana, kavacha, nagastra and tamasa after it, proven in V3) and nothing else moves — with it taken out, the registry is byte-identical to the certified 77 (X1 proves the digest); the route names the chain, the beat it owns (the damage) and the classic pair it replaces',
-       J(Object.keys(REG.routes)) === J(['vajra', 'sudarshana', 'pashupata', 'brahmastra', 'venomstrike', 'lankadahan', 'agneyastra', 'pavamana', 'kavacha', 'nagastra', 'tamasa']) && J(Object.keys(rt).sort()) === J(['anchor', 'moment', 'replaces', 'spec', 'wash']) && J(Object.keys(rt.wash).sort()) === J(['anchor', 'moment', 'replaces', 'spec']));
+    ok('Z3 · REGISTRATION ONLY: the registry gains exactly one route (lankadahan; WAVE1-CLIPS-1 then appends agneyastra, pavamana, kavacha, nagastra and tamasa after it, and batch 3 sanjivani, proven in V3) and nothing else moves — with it taken out, the registry is byte-identical to the certified 77 (X1 proves the digest); the route names the chain, the beat it owns (the damage) and the classic pair it replaces',
+       J(Object.keys(REG.routes)) === J(['vajra', 'sudarshana', 'pashupata', 'brahmastra', 'venomstrike', 'lankadahan', 'agneyastra', 'pavamana', 'kavacha', 'nagastra', 'tamasa', 'sanjivani']) && J(Object.keys(rt).sort()) === J(['anchor', 'moment', 'replaces', 'spec', 'wash']) && J(Object.keys(rt.wash).sort()) === J(['anchor', 'moment', 'replaces', 'spec']));
 
     // Z4 · the fire's impact on the FIRST damage beat through the EXPORT-5 gate; past the cap the gold never decodes and the classic pair fires once each
     const onT = [await lkRun(0), await lkRun(1)], lateR = await lkRun(0, { beatDelay: 1000 }), capR = await lkRun(1, { beatDelay: 5000, maxTicks: 260 });
@@ -1159,9 +1176,9 @@ const card = (id) => ({ id, n: id, t: 'astra' });
     ok('V2 · THE ROUTES AND THEIR BEATS: agneyastra → its damage beat on the target card (the combat tier, ' + COMBAT.hitStop + ' + ' + COMBAT.hold + ' ms, as before; its strike sized to the board — boardFit), pavamana and kavacha → the play, anchored on the caster\'s own card row, their hold the lead to the beat frame (' + U2.filter((x) => x.id !== 'agneyastra').map((x) => x.id + ' ' + x.lead + ' ms unscaled').join(', ') + '); each route names its large-screen pack, its threshold (500 CSS px) and its clip\'s aspect (' + U2.map((x) => x.id + ' ' + x.aspect).join(', ') + '); the two sets carry the same contract',
        COMBAT.hitStop === 70 && COMBAT.hold === 700 && U2.every((x) => x.ok), J(U2));
     // V3 · registration
-    const prev = JSON.parse(fs.readFileSync(path.join(MAN, 'registry.json'), 'utf8')); ['agneyastra', 'pavamana', 'kavacha', 'nagastra', 'tamasa'].forEach((k) => delete prev.routes[k]);
-    ok('V3 · REGISTRATION: the registry routes the three rebuilt clips after Lanka Dahan, then the regenerated Nagastra and Tamasa (section K), and nothing else moves — with the five taken out it is the certified 82\'s registry, byte for byte (X1 proves the digest)',
-       J(Object.keys(REG.routes).slice(6)) === J(['agneyastra', 'pavamana', 'kavacha', 'nagastra', 'tamasa']) && J(Object.keys(prev.routes)) === J(['vajra', 'sudarshana', 'pashupata', 'brahmastra', 'venomstrike', 'lankadahan']));
+    const prev = JSON.parse(fs.readFileSync(path.join(MAN, 'registry.json'), 'utf8')); ['agneyastra', 'pavamana', 'kavacha', 'nagastra', 'tamasa', 'sanjivani'].forEach((k) => delete prev.routes[k]);
+    ok('V3 · REGISTRATION: the registry routes the three rebuilt clips after Lanka Dahan, then the regenerated Nagastra and Tamasa (section K), then (batch 3) Sanjivani Corruption (section S), and nothing else moves — with the six taken out it is the certified 82\'s registry, byte for byte (X1 proves the digest)',
+       J(Object.keys(REG.routes).slice(6)) === J(['agneyastra', 'pavamana', 'kavacha', 'nagastra', 'tamasa', 'sanjivani']) && J(Object.keys(prev.routes)) === J(['vajra', 'sudarshana', 'pashupata', 'brahmastra', 'venomstrike', 'lankadahan']));
     // a real cast of each, through the engine
     const castR = (id) => { const deva = ['Yama', 'Marut', 'Chandra Dev', 'Deva Soldier', 'Kubera', 'Urvashi', 'Brihaspati', 'Narada', 'Vishwakarma', 'Indra', 'Gandharva'], asura = ['Bana Asura', 'Ravana', 'Vibhishana', 'Narakasura', 'Maricha', 'Tataka', 'Kumbhakarna', 'Mahabali', 'Kalanemi', 'Hiranyakashipu', 'Meghnad'];
       const b = RB[id], mine = [b.card].concat(deva), lay = id === 'agneyastra' ? [[1, 'Bana Asura']] : [];
@@ -1345,6 +1362,97 @@ const card = (id) => ({ id, n: id, t: 'astra' });
        box.r[0] === 1 && box.r[1] === 0 && box.r[2] === 1 && Object.values(lines).every(Boolean), J({ r: box.r, lines }));
   }
 
+  // ═══ S · SANJIVANI CORRUPTION — ONE CLIP PER SEAT (WAVE1-CLIPS-1 batch 3, owner rulings 21 Dec 2026) ═══
+  console.log('\n── S · Sanjivani Corruption: one clip per seat, both upright, the theft crossing the board (WAVE1-CLIPS-1 batch 3) ──');
+  {
+    const rt = REG.routes.sanjivani || {}, ro = rt.opp || {};
+    const SB = { sanjivani: { n: 97, imp: 52, cell: '289×163', hi: '433×244', src: '5bc148e2', tail: 6, fin: 0, veilOut: null, edge: 'y1' },
+                 sanjivani_opp: { n: 121, imp: 65, cell: '253×142', hi: '377×212', src: '8adb25c9', tail: 0, fin: 4, veilOut: [72, 108], edge: 'y0' } };
+    const SP = { sanjivani: loadSpec(rt.spec), sanjivani_opp: loadSpec(ro.spec) }, SH = { sanjivani: loadSpec(rt.hi), sanjivani_opp: loadSpec(ro.hi) };
+    // S1 · the packs: the owner's two clips, whole, lifted, the ruled repairs and beats, the theft placement fields, under E1
+    const one = (id, m, hi) => { const b = SB[id], dec = m.atlasSize.w * m.atlasSize.h * 4, k = m.contract || {}, a = m.audit || {}, t = m.theft || {};
+      return { id: id + (hi ? '_hi' : ''), cell: m.cellSize.w + '×' + m.cellSize.h, mb: +(dec / 1048576).toFixed(2), cells: m.cells.length, beat: m.cells[m.impact] && m.cells[m.impact].src,
+        ok: EC.validate(m).ok && dec <= (hi ? EC.E1.hiCapBytes : EC.E1.capBytes) && (hi ? m.rung === 'hi' : m.rung === undefined) && m.cellSize.w + '×' + m.cellSize.h === (hi ? b.hi : b.cell) &&
+            m.source.indexOf(b.src) >= 0 && m.cells.length === b.n && m.cells.every((c, i) => c.src === i) && m.cells[m.impact].src === b.imp && m.lift === 0.6 &&
+            k.trigger === 'passive' && k.abilityName === 'Sanjivani Corruption' && k.anchor === 'theft' && k.veil === 0.45 && k.castHitStopMs === 0 && Math.abs(k.castHoldMs - b.imp * 1000 / 24) < 0.01 &&
+            J(k.veilOut || null) === J(b.veilOut) && (a.fadeIn || []).length === b.fin && (a.fadeTail || []).length === b.tail && (!b.tail || a.fadeTail[b.tail - 1][1] === 0) &&
+            !!(t.aim && t.vortexBox) && t.midRow > 0 && Math.abs(t.midRow - t.vortexBox[b.edge]) < 0.01 && a.box && a.box[0] === 0 && a.box[1] === 0 && a.box[3] === 1080 };
+    };
+    const s1 = Object.keys(SB).map((id) => one(id, SP[id], false)).concat(Object.keys(SB).map((id) => one(id, SH[id], true)));
+    const r1 = rt.moment === 'passive' && rt.replaces === 'sprSanjivani' && rt.spec === 'effects/sanjivani/manifest.json' && rt.hi === 'effects/sanjivani_hi/manifest.json' && rt.hiAbovePx === 500 &&
+               ro.moment === 'passive' && ro.replaces === 'sprSanjivani' && ro.spec === 'effects/sanjivani_opp/manifest.json' && ro.hi === 'effects/sanjivani_opp_hi/manifest.json' && ro.hiAbovePx === 500;
+    ok('S1 · TWO SOURCES, ONE PER SEAT, BOTH UPRIGHT (batch 3 rulings): the route\'s own spec when the bottom seat casts (the owner\'s sanjivani_corruption.mp4, sha256 5bc148e2…, 97 frames, beat f052), its "opp" spec when the top seat casts (sanjivani_corruption_ai.mp4, 8adb25c9…, 121 frames, beat f065); each pack is the WHOLE clip, the whole frame (nothing cropped, nothing flipped or rotated), lifted (gamma 0.6), with its ruled input repairs (the bottom seat: the left-edge fade and the last 6 frames to black; the top seat: the two cut-line fades and a 4-frame fade-in), the beat on the stolen Unit\'s arrival (the passive "stolen" event, the play beat holding for the lead), a whole-board 45% veil (the top seat\'s out over f072–f108), the theft fields (the aim point, the vortex box, the middle row on its edge), each under its E1 cap (' + s1.map((x) => x.id + ' ' + x.cell + ' ' + x.mb + ' MB').join(', ') + ')',
+       r1 && s1.length === 4 && s1.every((x) => x.ok), J({ r1, bad: s1.filter((x) => !x.ok) }));
+    // S2 · on the shipped glue: the seat's own pack — picked by the hand that holds the card, played by the caster's seat, never the other seat's
+    const S0 = sandbox(); await S0.fx.fxBoot();
+    const ks = [S0.ctx.fxSeatKey('sanjivani', 0), S0.ctx.fxSeatKey('sanjivani', 1), S0.ctx.fxSeatKey('nagastra', 1), S0.ctx.fxSeatKey('pavamana', 0), S0.ctx.fxSeatKey('vajra', 1)];
+    const hp = async (seats) => { const S = sandbox(); await S.fx.fxBoot(); seats.forEach((st) => S.ctx.G.players[st].hand.push({ id: 'sanjivani', n: 'Sanjivani Corruption' })); S.fx.fxPrefetchHands(); await flush(); await flush();
+      return S.fetched.map((f) => f[0]).filter((f) => /\/sanjivani/.test(f)).sort(); };
+    const h0 = await hp([0]), h1 = await hp([1]), h01 = await hp([0, 1]);
+    const evS = [{ type: 'play', sourceUid: 1, abilityName: 'Sanjivani Corruption' }, { type: 'passive', abilityName: 'Sanjivani Corruption', targetUids: [9] }];
+    const halves = { '.half.opp': { left: 0, top: 0, width: 355, height: 209, right: 355, bottom: 209 }, '.half.me': { left: 0, top: 211, width: 355, height: 209, right: 355, bottom: 420 } };
+    const castAs = async (seat, prefetchKey) => { const S = sandbox({ ownerPi: () => seat, halves }); await S.fx.fxBoot(); await S.fx.fxPrefetch(prefetchKey); await flush();
+      const r = S.fx.fxCast({ id: 'sanjivani', n: 'Sanjivani Corruption', t: 'mantra' }, evS[0], evS, {}); await flush(); S.tick(16);
+      const want = seat ? 'sanjivani:opp' : 'sanjivani';
+      return { seat, prefetched: prefetchKey, owner: S.fx.FX.owner, cells: r ? r.clips[0].cells.length : null, owns: r ? S.fx.fxOwnsMoment(want, () => {}) : false, otherOwns: S.fx.fxOwnsMoment(seat ? 'sanjivani' : 'sanjivani:opp', () => {}), started: !!(r && r.plan.clip) }; };
+    const c0 = await castAs(0, 'sanjivani'), c1 = await castAs(1, 'sanjivani:opp'), cx = await castAs(1, 'sanjivani');   // the top seat casting with only the bottom seat's pack in hand: not ready, the classic
+    const s2 = J(ks) === J(['sanjivani', 'sanjivani:opp', 'nagastra', 'pavamana', 'vajra']) &&
+               J(h0) === J(['assets/manifest/effects/sanjivani/atlas.webp', 'assets/manifest/effects/sanjivani/manifest.json']) &&
+               J(h1) === J(['assets/manifest/effects/sanjivani_opp/atlas.webp', 'assets/manifest/effects/sanjivani_opp/manifest.json']) && h01.length === 4 &&
+               c0.started && c0.owner === 'sanjivani' && c0.cells === 97 && c0.owns === true && c0.otherOwns === false &&
+               c1.started && c1.owner === 'sanjivani:opp' && c1.cells === 121 && c1.owns === true && c1.otherOwns === false && !cx.started && cx.owner === null && cx.owns === false;
+    ok('S2 · THE RIGHT PACK PER SEAT, ON THE SHIPPED GLUE: the seat key is the card\'s own id for the bottom seat and its "opp" key for the top seat (every other route: its id, whatever the seat — ' + J(ks) + '); the card in the bottom seat\'s hand fetches only the bottom seat\'s pack, in the top seat\'s hand only the top seat\'s, in both hands both (' + h0.length + '/' + h1.length + '/' + h01.length + ' fetches); the caster\'s seat picks the clip at the cast (the bottom seat: ' + c0.cells + ' cells, the top seat: ' + c1.cells + '), it owns its own key\'s moment and never the other\'s, and a top-seat cast with only the bottom seat\'s pack in hand is not ready: no clip, the classic',
+       s2, J({ ks, h0, h1, h01, c0, c1, cx }));
+    // S3 · the wire (the staked road: the opponent's hand hidden behind the view) — the opponent's faction pool at match start fetches the TOP seat's clip, for an Asura opponent only
+    // the page's own seats are let ME = 0, OPP = 1; the sandbox carries ME only, so OPP is given here
+    const wire = async (fac) => { const S = sandbox(); S.ctx.DECKS = E.DECKS; S.ctx.OPP = 1; await S.fx.fxBoot(); const okp = S.ctx.prefetchFactionPool(fac); for (let i = 0; i < 6; i++) await flush();
+      return { fac, okp, got: S.fetched.map((f) => f[0]).filter((f) => /\/sanjivani/.test(f)).sort(), notes: (S.ctx.BLog.fx || []).map((d) => d.kind + ':' + (d.error || '')), all: S.fetched.length }; };
+    const wa = await wire('asuras'), wd = await wire('devas');
+    const callLine = /try\{ prefetchFactionPool\(G\.players\[OPP\]\.faction\); \}catch\(e\)\{\}/.test(HTML), poolLine = /const sk=FX\.routes\[id\]\.opp \? id\+':opp' : id; if\(!fxReady\(sk\)\) fxPrefetch\(sk\);/.test(HTML);
+    ok('S3 · THE WIRE (the opponent\'s hand hidden): at match start the opponent\'s faction pool (prefetchFactionPool, called with the opponent\'s faction the moment the view arrives) fetches the TOP seat\'s Sanjivani clip — manifest and atlas — for an Asura opponent (' + wa.got.length + ' fetches) and nothing of it for any other faction (devas: ' + wd.got.length + '); never the bottom seat\'s pack from the opponent\'s pool',
+       callLine && poolLine && wa.okp === true && J(wa.got) === J(['assets/manifest/effects/sanjivani_opp/atlas.webp', 'assets/manifest/effects/sanjivani_opp/manifest.json']) && wd.got.length === 0, J({ callLine, poolLine, wa, wd }));
+    // S4 · placement (the page's own player) on every measured screen, both seats: the whole picture inside the board, the vortex wholly in the losing half;
+    // a phone: the vortex's edge on the losing half's edge (the midline anchor); a wide board: fit, the aim point toward the landing slot
+    const DMV = JSON.parse(fs.readFileSync(path.join(GAME, 'src', 'device_matrix.json'), 'utf8')).viewports, pl4 = [];
+    for (const v of DMV) for (const seat of [0, 1]) {
+      const w = v.half.w, hh = v.half.h, FH = 2 * hh + 2, hv = { 1: { cx: w / 2, cy: hh / 2, top: 0, w, h: hh }, 0: { cx: w / 2, cy: hh + 2 + hh / 2, top: hh + 2, w, h: hh } };
+      const wide = Math.min(w, FH * rt.aspect) > 500, r0 = seat === 0 ? rt : ro, m = loadSpec(wide ? r0.hi : r0.spec);   // the page's two tests: the wide board picks the large-screen set
+      const cw = v.card.w, ch = v.card.h, x0 = Math.min(0.06 * w, 40), cast = hv[seat], lose = hv[1 - seat];
+      const units = Array.from({ length: 3 }, (_, k) => ({ cx: x0 + cw / 2 + k * (cw + 6), cy: cast.top + hh * 0.55, w: cw, h: ch }));
+      const env = { now: () => 0, dpr: 1, cardOf: () => null, halfOf: (st) => hv[st], fieldOf: () => ({ w, h: FH }), unitsOf: (st) => (st === seat ? units : []), wideBoard: () => wide, fieldCentreX: () => w / 2,
+                    loadAtlas: () => new Promise(() => {}), render() {}, sound() {}, crack() {}, removal() {}, callout() {}, onDone() {}, onError() {}, diag() {} };
+      const P = EC.createPlayer(env), run = P.play({ events: evS }, m, { before: null, after: null }, { mode: 'full', choreoSpeed: 1.3, casterSeat: seat, beatGate: true }), q = run.places[run.places.length - 1];
+      const vb = m.theft.vortexBox, vy0 = q ? q.y + vb.y0 * q.scale : NaN, vy1 = q ? q.y + vb.y1 * q.scale : NaN, fit = Math.min(w / m.cellSize.w, FH / m.cellSize.h);
+      const slot = { x: units[2].cx + (cw + 6), y: units[2].cy }, ax = q ? q.x + m.theft.aim.x * q.scale : NaN, ay = q ? q.y + m.theft.aim.y * q.scale : NaN;
+      const edge = seat === 0 ? lose.top + lose.h : lose.top, onEdge = Math.abs((seat === 0 ? vy1 : vy0) - edge) < 0.01;
+      pl4.push({ screen: v.vw + '×' + v.vh, seat, wide, pack: m.cellSize.w, inside: !!q && q.x >= -0.01 && q.y >= -0.01 && q.x + q.w <= w + 0.01 && q.y + q.h <= FH + 0.01,
+                 vortexIn: vy0 >= lose.top - 0.01 && vy1 <= lose.top + lose.h + 0.01, onEdge, shrink: q ? +(100 * (1 - q.scale / fit)).toFixed(2) : null, toSlot: Math.round(Math.hypot(ax - slot.x, ay - slot.y)) });
+      if (P.skip) P.skip();
+    }
+    const named = ['360×800', '390×844', '430×932', '1280×800', '1920×1080'], nm = pl4.filter((x) => named.indexOf(x.screen) >= 0);
+    ok('S4 · THE PLACEMENT (batch 3 rulings), ON THE PAGE\'S OWN PLAYER, on all ' + DMV.length + ' measured screens × both seats (the five named: ' + named.join(', ') + ' — ' + nm.length + ' cases): the WHOLE picture inside the board (nothing cut) and the vortex wholly inside the LOSING half (' + pl4.filter((x) => x.vortexIn).length + '/' + pl4.length + '); on a phone the vortex\'s edge sits on the losing half\'s edge at the middle line (the midline anchor, ' + pl4.filter((x) => !x.wide && x.onEdge).length + '/' + pl4.filter((x) => !x.wide).length + '); on a wide board the plate is at fit — shrunk only where the vortex could not otherwise stay in its half (largest shrink ' + Math.max(...pl4.map((x) => x.shrink)) + '%) — with the aim point toward the landing slot (the remaining distance accepted, ruling 5: ' + Math.min(...pl4.map((x) => x.toSlot)) + '–' + Math.max(...pl4.map((x) => x.toSlot)) + ' px)',
+       pl4.length === 2 * DMV.length && nm.length === 10 && pl4.every((x) => x.inside && x.vortexIn) && pl4.filter((x) => !x.wide).every((x) => x.onEdge && x.shrink === 0) && pl4.filter((x) => x.wide).every((x) => x.shrink < 1.5), J(pl4.filter((x) => !(x.inside && x.vortexIn) || (!x.wide && !x.onEdge))));
+    // S5 · the classic emergence is the fail-open fallback: one gated call site, ownership by the caster's seat key; not ready / failing → the classic, once
+    const n5 = (HTML.match(/VFX\.sprSanjivani\(/g) || []).length;
+    const g5 = /const sjk=\(FX\.owner==='sanjivani:opp'\) \? FX\.owner : 'sanjivani';/.test(HTML) && /if\(fxOwnsMoment\(sjk\)\)\{ FX\.pendingFire=\(\)=>\{ const q=posOf\(u, snap\); if\(q\) VFX\.sprSanjivani\(q\.cx, q\.rect\.top\+q\.rect\.height\/2, q\.rect\.width\); \}; await cDelay\(1750\); return; \}/.test(HTML) &&
+               /    if\(dp\)\{ VFX\.sprSanjivani\(dp\.cx, dp\.rect\.top\+dp\.rect\.height\/2, dp\.rect\.width\); await cDelay\(1750\); \}/.test(HTML);
+    const fb = {}; for (const seat of [0, 1]) { const key = seat ? 'sanjivani:opp' : 'sanjivani';
+      const Sn = sandbox({ ownerPi: () => seat, halves }); await Sn.fx.fxBoot(); const nr = Sn.fx.fxCast({ id: 'sanjivani', n: 'Sanjivani Corruption', t: 'mantra' }, evS[0], evS, {}); let fn = 0; if (!Sn.fx.fxOwnsMoment(key, () => fn++)) fn++;
+      const Sf = sandbox({ ownerPi: () => seat, halves, decodeFails: true }); await Sf.fx.fxBoot(); await Sf.fx.fxPrefetch(key); await flush(); const rf = Sf.fx.fxCast({ id: 'sanjivani', n: 'Sanjivani Corruption', t: 'mantra' }, evS[0], evS, {}); await flush(); await flush(); Sf.tick(16); let ff = 0; if (!Sf.fx.fxOwnsMoment(key, () => ff++)) ff++;
+      fb[seat] = { notReady: nr === null && fn === 1, failed: !!rf && ff === 1 }; }
+    ok('S5 · THE CLASSIC EMERGENCE (sprSanjivani) IS THE FAIL-OPEN FALLBACK: its one beat (the passive "stolen" event) asks the caster\'s seat key whether the clip owns it — owned: the classic waits as the clip\'s pending fire (late, once, only if the clip fails after the beat); not owned: the classic line, unchanged (' + n5 + ' call sites: the fallback and the classic); a clip not ready at the cast, or one whose atlas will not decode, leaves the classic to play, once, in both seats',
+       g5 && n5 === 2 && fb[0].notReady && fb[0].failed && fb[1].notReady && fb[1].failed, J({ g5, n5, fb }));
+    // S6 · the veil: the WHOLE board (the clip crosses both halves), in over the first four cells, out with the bottom seat's fade tail / the top seat's own dimming (f072–f108)
+    const v6 = {}; for (const seat of [0, 1]) { const key = seat ? 'sanjivani:opp' : 'sanjivani', S = sandbox({ ownerPi: () => seat, halves }); await S.fx.fxBoot(); await S.fx.fxPrefetch(key); await flush();
+      const r = S.fx.fxCast({ id: 'sanjivani', n: 'Sanjivani Corruption', t: 'mantra' }, evS[0], evS, {}); const st = S.veil.style, n = r ? r.clips[0].cells.length : 0, at = {};
+      for (const ix of [0, 1, 2, 3, 50, 71, 72, 90, 91, 94, 96, 107, 108, 120]) { if (ix >= n) continue; r.log.drawn = [ix]; r.current = 0; S.fx.fxVeil(); at[ix] = +st.opacity; }
+      v6[seat] = { top: st.top, height: st.height, mask: st.maskImage || '', at }; S.fx.fxSkip(); v6[seat].off = st.opacity; }
+    const want6 = (seat, ix) => { const n = seat ? 121 : 97, inA = (ix + 1) / 4, out = seat ? (108 - ix) / 36 : (n - 1 - ix) / 5; return +(0.45 * Math.max(0, Math.min(1, inA, out))).toFixed(3); };
+    const ok6 = [0, 1].every((seat) => v6[seat].top === '0' && v6[seat].height === '100%' && v6[seat].mask === '' && v6[seat].off === '0' && Object.keys(v6[seat].at).every((ix) => Math.abs(v6[seat].at[ix] - want6(seat, +ix)) < 0.0015));
+    ok('S6 · THE VEIL, WHOLE BOARD (batch 3 ruling): the theft crosses both halves, so the veil lies over the whole board (no half, no mask) at 45%, in over cells 0–3, out with the bottom seat\'s fade tail (f091–f096) and the top seat\'s own dimming (f072–f108, 0 from f108); off at once when the clip is skipped — ' + J({ bottom: v6[0].at, top: v6[1].at }),
+       ok6, J(v6));
+  }
+
   // ═══ W · THE WIRE ═══
   console.log('\n── W · the wire ──');
   const types = [...new Set([...HTML.matchAll(/wireSend\(\{\s*type:\s*'([a-z_]+)'/g)].map((m) => m[1]))].sort();
@@ -1377,9 +1485,12 @@ const card = (id) => ({ id, n: id, t: 'astra' });
     // the NO-CUT ruling (owner, 2026-11-26 18:04): the whole-in-half margin/feather constant and the clipped, feathered draw of a whole-in-half plate (its placement sits in the hunk above)
     { const w0 = P.indexOf('  var WHOLE_HALF = {'), w1 = P.indexOf('\n', w0) + 1; swap(w0 >= 0 ? P.slice(w0, w1) : '', ''); }
     { const d0 = P.indexOf('        else if (r.clip) {'), d1 = P.indexOf('        else g.drawImage(st.loaded.source, cell.x, cell.y, cell.w, cell.h, r.x * d, r.y * d, r.w * d, r.h * d);', d0); swap(d0 >= 0 && d1 > d0 ? P.slice(d0, d1) : '', ''); }
+    // WAVE1-CLIPS-1 batch 3 (owner rulings, 21 Dec 2026): the theft plate (Sanjivani Corruption crosses both halves) — its HALF_PLACES line and its place block
+    { const t0 = P.indexOf("    HALF_PLACES.theft = 'theft';"), t1 = P.indexOf('\n', t0) + 1; swap(t0 >= 0 ? P.slice(t0, t1) : '', ''); }
+    { const t0 = P.indexOf('        // WAVE1-CLIPS-1 batch 3 (owner rulings, 21 Dec 2026) — THE THEFT'), t1 = P.indexOf('        // WAVE1-CLIPS-1 REBUILD (owner rulings 2026-11-25 20:49)', t0); swap(t0 >= 0 && t1 > t0 ? P.slice(t0, t1) : '', ''); }
     const once = R.every(([nw]) => nw && P.split(nw).length === 2);
     const back = R.reduce((t, [nw, old]) => t.split(nw).join(old), P);
-    ok('V9 · THE PLAYER CHANGE IS EXACTLY THE RULED ONE (WAVE1-CLIPS-1): the page\'s player with its ruled lines taken out — the large-screen cap (E1.hiCapBytes and the validate line, FINAL ruling 5), the board-sized anchors in HALF_PLACES, the plan\'s struckUids, the board-fit strike\'s target line, the NO-CUT ruling\'s whole-in-half constant (WHOLE_HALF) and its clipped, feathered draw, and the place hunk (' + hunk.split('\n').length + ' lines: the board-sized plates of the rebuild — the main action on its own row, FINAL ruling 2, or, where the whole picture cannot fit so, shrunk just enough, KAVACHA-ANCHOR — the whole-in-half plate of the NO-CUT ruling on a wide board — and the half-plate span centring of batches 1 and 2) — is the certified LAB-25 player again (sha256 ' + PIN.effectPlayer25.slice(0, 12) + '…): nothing else in the player moved; the lab\'s copy carries the same lines',
+    ok('V9 · THE PLAYER CHANGE IS EXACTLY THE RULED ONE (WAVE1-CLIPS-1): the page\'s player with its ruled lines taken out — batch 3\'s theft plate (its HALF_PLACES line and its place block), the large-screen cap (E1.hiCapBytes and the validate line, FINAL ruling 5), the board-sized anchors in HALF_PLACES, the plan\'s struckUids, the board-fit strike\'s target line, the NO-CUT ruling\'s whole-in-half constant (WHOLE_HALF) and its clipped, feathered draw, and the place hunk (' + hunk.split('\n').length + ' lines: the board-sized plates of the rebuild — the main action on its own row, FINAL ruling 2, or, where the whole picture cannot fit so, shrunk just enough, KAVACHA-ANCHOR — the whole-in-half plate of the NO-CUT ruling on a wide board — and the half-plate span centring of batches 1 and 2) — is the certified LAB-25 player again (sha256 ' + PIN.effectPlayer25.slice(0, 12) + '…): nothing else in the player moved; the lab\'s copy carries the same lines',
        !!hunk && once && sha(back) === PIN.effectPlayer25, sha(back));
   }
   ok('P5 · the page carries no console.log', !/console\.log\(/.test(HTML));

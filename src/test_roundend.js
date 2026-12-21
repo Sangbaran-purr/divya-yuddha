@@ -33,6 +33,11 @@ const BREAKS = {
 };
 if (process.env.DY_RE_BREAK) { const br = BREAKS[process.env.DY_RE_BREAK]; if (!br || HTML.indexOf(br[0]) < 0) { console.log('✖ unknown or stale DY_RE_BREAK ' + process.env.DY_RE_BREAK); process.exit(2); } HTML = HTML.split(br[0]).join(br[1]); console.log('⚠ DY_RE_BREAK=' + process.env.DY_RE_BREAK + ' — one guard broken in memory'); }
 let pass = 0, fail = 0;
+// E9-PAUSE-1 (owner ruling, 21 Dec 2026, option b): jsdom's getComputedStyle costs 33-44 ms a call (it re-runs the whole cascade); a browser answers in
+// well under 1 ms. sizeBoard calls it for both halves at the end of every action, so in jsdom that redraw took 140-220 ms and could swallow a clip's last
+// cells (E9's Tamasa at f068) — the game never paused in Chrome. DY_RE_GCS: 'memo' (default) the remembered lookup below; 'real' jsdom's own; 'verify' the
+// remembered lookup, every answer also asked of the real one and compared (the counts are printed at the end).
+const GCS = { mode: process.env.DY_RE_GCS || 'memo', calls: 0, misses: 0, compared: 0, diffs: [] };
 const ok = (name, cond, detail) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✖ ' + name + (detail ? '\n      ' + detail : '')); } };
 const J = (x) => JSON.stringify(x);
 function mul(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -260,9 +265,32 @@ else {
     const markup = HTML.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/g, (m, attrs, body) => { const src = /\bsrc="([^"?]+)/.exec(attrs); scripts.push(src ? fs.readFileSync(path.join(GAME, src[1]), 'utf8') : body); return ''; });
     const dom = new JSDOM(markup, { url: 'https://game.test/index.html' + query, pretendToBeVisual: true, runScripts: 'outside-only', virtualConsole: vc });
     const w = dom.window;
+    // E9-PAUSE-1 — A REMEMBERED STYLE LOOKUP, as boot() fakes the board's rectangles. RESTRICTED to what sizeBoard reads: elements with class "zbody",
+    // and only paddingTop, paddingBottom, rowGap and gap; every other property, element or pseudo-element is the real lookup (through the proxy). KEY: the
+    // viewport size, the stylesheets (their count and text length), and every attribute of the element and of each ancestor up to <html> — tag, class, id,
+    // data-*, and the inline style with its CSS custom properties taken out (sizeBoard writes --mini-h on .half every call; none of the four reads a custom
+    // property). So a class, style or attribute change on the element or an ancestor, a stylesheet change, or a DOM move gives a new key: never a stale
+    // answer. The .zbody rules depend only on classes (.half.opp / .half.me / .half.scrollzone) and the viewport (one media query); DY_RE_GCS=verify proves it.
+    if (GCS.mode !== 'real') {
+      const real = w.getComputedStyle.bind(w), PROPS = ['paddingTop', 'paddingBottom', 'rowGap', 'gap'], memo = new Map();
+      const strip = (v) => String(v || '').replace(/--[\w-]+\s*:[^;]*;?/g, '').trim();
+      const sheetKey = () => { let n = 0, len = 0; for (const el of w.document.querySelectorAll('style,link[rel="stylesheet"]')) { n++; len += (el.textContent || el.getAttribute('href') || '').length; } return n + ':' + len + ':' + w.document.styleSheets.length; };
+      const keyOf = (el) => { const parts = [w.innerWidth + 'x' + w.innerHeight, sheetKey()];
+        for (let e = el; e && e.nodeType === 1; e = e.parentElement) parts.push(e.tagName + '[' + e.getAttributeNames().sort().map((a) => a + '=' + (a === 'style' ? strip(e.getAttribute(a)) : e.getAttribute(a))).join(',') + ']');
+        return parts.join('|'); };
+      w.getComputedStyle = function (el, pseudo) {
+        if (pseudo || !el || !el.classList || !el.classList.contains('zbody')) return real(el, pseudo);
+        GCS.calls++;
+        const k = keyOf(el); let v = memo.get(k);
+        if (!v) { GCS.misses++; const cs = real(el); v = {}; for (const p of PROPS) v[p] = cs[p]; memo.set(k, v); }
+        if (GCS.mode === 'verify') { const cs = real(el); for (const p of PROPS) { GCS.compared++; if (cs[p] !== v[p]) GCS.diffs.push({ prop: p, memo: v[p], real: cs[p], key: k.slice(0, 160) }); } }
+        let full = null; const live = () => full || (full = real(el));
+        return new Proxy({}, { get: (t, p) => { if (PROPS.indexOf(p) >= 0) return v[p]; const r = live(), x = r[p]; return typeof x === 'function' ? x.bind(r) : x; } });
+      };
+    }
     w.matchMedia = (q) => ({ matches: o.reduce !== false && /reduce/.test(q), media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     const ctx2 = new Proxy({}, { get: (t, k) => k === 'measureText' ? () => ({ width: 10 }) : /^create(Linear|Radial)Gradient$|^createPattern$/.test(String(k)) ? () => ({ addColorStop() {} }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : () => {} });
-    w.HTMLCanvasElement.prototype.getContext = o.packs ? function () { const cv = this; return new Proxy({}, { get: (t, k) => k === 'drawImage' ? (...a) => { if (cv.id === 'effectclip' && a.length === 9) o.draws.push({ t: w.performance.now(), x: a[1], y: a[2] }); } : ctx2[k] }); } : () => ctx2;
+    w.HTMLCanvasElement.prototype.getContext = o.packs ? function () { const cv = this; return new Proxy({}, { get: (t, k) => k === 'drawImage' ? (...a) => { if (cv.id === 'effectclip' && a.length === 9) o.draws.push({ t: w.performance.now(), x: a[1], y: a[2], sw: a[3], dx: a[5], dy: a[6], dw: a[7], dh: a[8] }); } : ctx2[k] }); } : () => ctx2;
     w.HTMLMediaElement.prototype.play = () => Promise.resolve(); w.HTMLMediaElement.prototype.pause = () => {}; w.HTMLMediaElement.prototype.load = () => {};
     w.fetch = () => Promise.resolve({ ok: false, status: 404, arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)), json: () => Promise.resolve({}), text: () => Promise.resolve('') });
     if (o.packs) {   // WAVE1-CLIPS-1 E9: the real effect packs from disk (assets/manifest only), a decoded-bitmap stand-in the atlas's true size, and every cell the clip draws
@@ -283,7 +311,7 @@ else {
     }
     w.scrollTo = () => {};
     if (o.core) { w.postMessage = (m) => posted.push(JSON.parse(JSON.stringify(m))); w.eval(o.core); }   // puzzle mode: the parent page's puzzle code, and the frame's words to its parent recorded
-    w.eval(scripts.join('\n;\n') + '\n;window.__T = { get G(){ return G; }, get Pz(){ return typeof Pz==="undefined" ? null : Pz; }, get ME(){ return ME; }, get OPP(){ return OPP; }, get RE(){ return RE; }, get reLive(){ return reLive; }, get choreoActive(){ return choreoActive; }, get bannerQ(){ return bannerQ; }, DECKS, CARD_BY_NAME };');
+    w.eval(scripts.join('\n;\n') + '\n;window.__T = { get G(){ return G; }, get Pz(){ return typeof Pz==="undefined" ? null : Pz; }, get ME(){ return ME; }, get OPP(){ return OPP; }, get RE(){ return RE; }, get reLive(){ return reLive; }, get choreoActive(){ return choreoActive; }, get bannerQ(){ return bannerQ; }, get VFX(){ return VFX; }, get FX(){ return FX; }, get ASSET_RETRY(){ return ASSET_RETRY; }, get fxReady(){ return fxReady; }, DECKS, CARD_BY_NAME };');
     return { w, T: w.__T, errs, posted };
   }
   const P = boot('');
@@ -703,10 +731,110 @@ else {
         clsR.length === 0 && clsR.every((x) => !x.ready && x.drawn === 0 && x.changedAfter && x.veilPeak === 0 && x.left && x.playMs != null && Math.abs(x.playMs - x.wantMs) <= 40), J(res.filter((x) => x.classic ? !(x.drawn === 0 && x.changedAfter && Math.abs(x.playMs - x.wantMs) <= 40) : !(x.ready && x.early === 0 && x.turnedAtCell === x.impSrc && x.veilBad === 0 && x.fell === 0 && x.left && x.lastCell === x.nC - 1 && Math.abs((x.playMs || 0) - (x.wantMs || x.playMs || 0)) <= 40)).map((x) => Object.assign({}, x, { before: undefined, during: undefined, after: undefined }))));
       ok('  …that page ran clean', M9.errs.length === 0, M9.errs.slice(0, 3).join(' | '));
     }
+
+    // ═══ 11 · E10–E12 — WAVE1-CLIPS-1 BATCH 3 (owner rulings, 21 Dec 2026): SANJIVANI CORRUPTION, ONE CLIP PER SEAT, ON THE HELD BOARD ═══
+    console.log('\n── 11 · Sanjivani Corruption: the stolen Unit arrives in the frame that draws the beat, from either seat (E10–E12) ──');
+    {
+      const draws = [], MS = boot('', { reduce: false, packs: true, draws }), sw = MS.w, ST = MS.T, s$ = (id) => sw.document.getElementById(id);
+      const notes = []; { const fn = sw.fxNote; sw.fxNote = function (kind, detail) { notes.push(Object.assign({ kind }, detail || {})); return fn.apply(this, arguments); }; }
+      const FW = 390, FHt = 460, LOSE = { 1: [0, 229], 0: [231, 460] };   // each seat's half (seat 1, the opponent, on top) in this layout's board (field 390×460; the opponent's half on top, a 2 px divider)
+      const MAN = { 0: JSON.parse(fs.readFileSync(path.join(GAME, 'assets', 'manifest', 'effects', 'sanjivani', 'manifest.json'), 'utf8')), 1: JSON.parse(fs.readFileSync(path.join(GAME, 'assets', 'manifest', 'effects', 'sanjivani_opp', 'manifest.json'), 'utf8')) };
+      const spyS = { n: 0 }; { const V = ST.VFX, sp = V.sprSanjivani; V.sprSanjivani = function () { spyS.n++; return sp.apply(this, arguments); }; }
+      const rowSig = (seat) => [...sw.document.querySelectorAll('#' + (seat === ST.ME ? 'punits' : 'ounits') + ' .bc[data-uid]:not(.held-gap)')].map((el) => el.dataset.uid + '=' + [...el.children].filter((c) => c.tagName !== 'IMG').map((c) => c.textContent).join(';'));
+      const liveSig = (seat) => ST.G.players[seat].units.map((u) => String(u.uid));
+      // a theft from either seat: the caster (Asuras) holds the card; the loser's Unit fell this round and lies in its discard
+      const scene = (seat, o) => { o = o || {};
+        sw.resetChoreo(); sw.startGame(seat === 0 ? 'asuras' : 'devas', seat === 0 ? 'devas' : 'asuras');
+        const G = ST.G, cast = G.players[seat], hit = G.players[1 - seat];
+        sw.pump = function () {}; G.realm = 'mrityulok'; G.players[0].mulliganed = G.players[1].mulliganed = true; s$('mulligan').classList.add('hidden');
+        const mk = (n, x) => Object.assign(sw.mkCard(ST.CARD_BY_NAME[n]), x || {});
+        for (const p of [cast, hit]) { p.units = []; p.heroes = []; p.artifact = null; p.passed = false; p.astrasThisRound = 0; p.discard = []; p.chaosThisRound = true; }
+        cast.units = (o.casterUnits || ['Tataka', 'Kalanemi']).map((n) => mk(n));
+        hit.units = (o.hitUnits || ['Marut', 'Yama']).map((n) => mk(n));
+        const victim = mk(o.victim || 'Chandra Dev', { power: 1, venom: 2 }); hit.discard.push(victim); G.lastKillThisRound = { owner: 1 - seat, unit: victim };
+        cast.hand = [mk('Sanjivani Corruption')]; if (o.prep) o.prep(G, cast, hit, mk);
+        G.turn = seat; G.over = false; sw.setSpeed('normal'); sw.render();
+        return { G, cast, hit, victim };
+      };
+      const fxClean = () => { const F = ST.FX; F.blobs = {}; F.blobP = {}; F.specs = {}; F.specP = {}; ST.ASSET_RETRY.s = {}; };
+      const runTheft = async (seat, o) => { o = o || {}; if (!o.keepCache) fxClean();
+        const sc = scene(seat, o), G = sc.G, key = seat === ST.ME ? 'sanjivani' : 'sanjivani:opp', man = MAN[seat === ST.ME ? 0 : 1], impSrc = man.cells[man.impact].src;
+        await sw.fxBoot(); sw.fxPrefetchHands(); await until(() => o.noPack || ST.fxReady(key), 5000);
+        const ready = ST.fxReady(key), otherReady = ST.fxReady(seat === ST.ME ? 'sanjivani:opp' : 'sanjivani');
+        const cellOf = (d) => { const c = man.cells.find((x) => x.x === d.x && x.y === d.y && x.w === d.sw); return c ? c.src : -1; };
+        const d0 = draws.length, frames = [], s0 = spyS.n; notes.length = 0;
+        const ft = sw.fxTick; sw.fxTick = function () { const r = ft.apply(this, arguments); const d = draws.length > d0 ? draws[draws.length - 1] : null, cell = d ? cellOf(d) : -1, veil = s$('fxveil').style.opacity, watch = (o.watch || (() => rowSig(seat)))();
+          setTimeout(() => frames.push({ cell, sig: watch, veil }), 0); return r; };
+        const playBeat = {}; { const pe = sw.playEvent; sw.playEvent = function (ev) { const r = pe.apply(this, arguments); if (ev.type === 'play' && playBeat.t0 == null) { playBeat.t0 = sw.performance.now(); Promise.resolve(r).then(() => { playBeat.ms = sw.performance.now() - playBeat.t0; }); } return r; }; playBeat.restore = () => { sw.playEvent = pe; }; }
+        const pre = (o.watch || (() => rowSig(seat)))();
+        sw.runAction(() => sw.playCard(G, seat, 0), { actor: seat });
+        const evs = G.events.slice(-12), theft = evs.find((e) => e.type === 'passive' && e.abilityName === 'Sanjivani Corruption');
+        if (o.skipAfterCells != null) { await until(() => draws.length - d0 >= o.skipAfterCells, 15000); sw.skipChoreo(); }   // mid-clip: once it has drawn this many cells
+        await until(() => !ST.choreoActive, 30000); await W(80);
+        { let last = -1, still = 0; await until(() => { const c = draws.length; still = c === last ? still + 1 : 0; last = c; return still >= 30; }, 15000); }
+        sw.fxTick = ft; playBeat.restore();
+        const mine = draws.slice(d0), cells = mine.map(cellOf), changed = (f) => JSON.stringify(f.sig) !== JSON.stringify(pre), first = frames.find(changed);
+        const nC = man.cells.length, k = man.contract, tail = Math.max(1, man.audit.fadeTail.length - 1);
+        const veilWant = (ix) => ix < 0 ? 0 : +(k.veil * Math.max(0, Math.min(1, (ix + 1) / 4, k.veilOut ? (k.veilOut[1] - ix) / (k.veilOut[1] - k.veilOut[0]) : (nC - 1 - ix) / tail))).toFixed(3);
+        const vb = man.theft.vortexBox, sc2 = (d) => d.dh / man.cellSize.h, lose = LOSE[1 - seat];   // the LOSING half (LOSE is keyed by the seat whose half it is)
+        const inside = mine.every((d) => d.dx >= -0.5 && d.dy >= -0.5 && d.dx + d.dw <= FW + 0.5 && d.dy + d.dh <= FHt + 0.5);
+        const vortexIn = mine.every((d) => d.dy + vb.y0 * sc2(d) >= lose[0] - 0.5 && d.dy + vb.y1 * sc2(d) <= lose[1] + 0.5), vy = mine.length ? [+(mine[0].dy + vb.y0 * sc2(mine[0])).toFixed(1), +(mine[0].dy + vb.y1 * sc2(mine[0])).toFixed(1), +mine[0].dy.toFixed(1), +mine[0].dh.toFixed(1)] : null;
+        const row = liveSig(seat), shown = [...sw.document.querySelectorAll('#' + (seat === ST.ME ? 'punits' : 'ounits') + ' .bc[data-uid]')].map((el) => el.dataset.uid);
+        return { seat, key, ready, otherReady, theft: !!theft, drawn: mine.length, ownPack: mine.length > 0 && mine.every((d) => d.sw === man.cellSize.w), firstCell: cells[0], lastCell: cells[cells.length - 1], nC, impSrc,
+                 early: frames.filter((f) => f.cell < impSrc && changed(f)).length, turnedAt: first ? first.cell : null, inside, vortexIn, vy, lose,
+                 veilBad: frames.filter((f) => f.cell >= 0 && Math.abs(+f.veil - veilWant(f.cell)) > 0.0015).length, veilPeak: Math.max(0, ...frames.map((f) => +f.veil)), veilEnd: s$('fxveil').style.opacity,
+                 playMs: playBeat.ms != null ? +playBeat.ms.toFixed(1) : null, wantMs: +(k.castHoldMs * 1.3).toFixed(1), classicCalls: spyS.n - s0, fell: notes.filter((x) => /fell-back|not-ready|clip-error|impact-wait-cap/.test(x.kind)).map((x) => x.kind),
+                 stolenAtEnd: row[row.length - 1] === String(sc.victim.uid), sameAsLive: J(shown) === J(row), left: !ST.RE && !ST.choreoActive, G, sc };
+      };
+      // E10 · both seats: the board does not change before the beat; the stolen Unit arrives in the frame that draws it, from the caster's seat's own pack
+      const e10 = [await runTheft(0), await runTheft(1)];
+      ok(`E10 · SANJIVANI CORRUPTION FROM EITHER SEAT (batch 3 rulings; the real packs decoded and drawn on the page's own clock, a phone's board): the card in the bottom seat's hand readies the bottom seat's clip and in the top seat's hand the top seat's (never the other); each plays its whole clip, first frame to last (${e10.map((x) => x.nC + ' cells').join(', ')}); nothing in the caster's row changes before the beat, and the stolen Unit arrives — at the END of the caster's row — in the very frame that draws f052 (the bottom seat) / f065 (the top seat) (${e10.map((x) => 'seat ' + x.seat + ': turned at f' + String(x.turnedAt).padStart(3, '0')).join(', ')}); every drawn plate is inside the board with the vortex wholly in the losing half; the veil covers the whole board (45%, in over f000–f003, out with each clip's own tail); the play beat holds for the lead (${e10.map((x) => x.playMs + ' ms').join(', ')} at Normal); the classic emergence never fires; after it nothing is held and the rows are the engine's`,
+         e10.every((x) => x.ready && !x.otherReady && x.theft && x.ownPack && x.firstCell === 0 && x.lastCell === x.nC - 1 && x.early === 0 && x.turnedAt === x.impSrc && x.inside && x.vortexIn && x.veilBad === 0 && x.veilPeak === 0.45 && x.veilEnd === '0' &&
+                         x.playMs != null && Math.abs(x.playMs - x.wantMs) <= 40 && x.classicCalls === 0 && x.fell.length === 0 && x.stolenAtEnd && x.sameAsLive && x.left),
+         J(e10.map((x) => Object.assign({}, x, { G: undefined, sc: undefined }))));
+      // E11 · fail-open: no pack (the classic emergence, once, the board at the start of the theft's beat, no veil); reduced motion (no effect at all); tap-to-skip (stands down at once)
+      const f0 = sw.fetch, fxClear = () => { const F = ST.FX; F.blobs = {}; F.blobP = {}; F.specs = {}; F.specP = {}; ST.ASSET_RETRY.s = {}; };   // a clean cache, and no retry back-off left over
+      const fbk = []; for (const seat of [0, 1]) { const r = await runTheft(seat, { noPack: true, prep: () => { fxClear(); sw.fetch = (u) => /sanjivani/.test(String(u)) ? Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) }) : f0(u); } }); fbk.push(r); }
+      sw.fetch = f0; fxClear();
+      const MR = boot(''), rw = MR.w, RT = MR.T;   // reduced motion (the default boot)
+      const rspy = { n: 0 }; { const V = RT.VFX, sp = V.sprSanjivani; V.sprSanjivani = function () { rspy.n++; return sp.apply(this, arguments); }; }
+      rw.resetChoreo(); rw.startGame('asuras', 'devas'); { const G = RT.G, c = G.players[0], h = G.players[1], mk = (n) => rw.mkCard(RT.CARD_BY_NAME[n]); rw.pump = function () {}; G.realm = 'mrityulok'; G.players[0].mulliganed = G.players[1].mulliganed = true;
+        c.units = [mk('Tataka')]; h.units = [mk('Marut')]; const v = mk('Chandra Dev'); h.discard = [v]; G.lastKillThisRound = { owner: 1, unit: v }; c.hand = [mk('Sanjivani Corruption')]; G.turn = 0; rw.render();
+        rw.runAction(() => rw.playCard(G, 0, 0), { actor: 0 }); }
+      await W(50); const red = { classic: rspy.n, clip: RT.FX.run, shown: [...rw.document.querySelectorAll('#punits .bc[data-uid]')].map((el) => el.dataset.uid), live: RT.G.players[0].units.map((u) => String(u.uid)), veil: rw.document.getElementById('fxveil').style.opacity };
+      const sk = await runTheft(1, { skipAfterCells: 30 });
+      ok(`E11 · FAIL-OPEN: with no pack (a 404) the cast plays no clip and the classic emergence fires once at the theft's beat — the board moves at the START of that beat, as the held plays' classic path, no veil — for both seats (${fbk.map((x) => 'seat ' + x.seat + ': ' + x.classicCalls + ' classic, ' + x.drawn + ' cells').join('; ')}); under reduced motion nothing is drawn and the board is the engine's at once (${red.classic} classic, ${red.clip ? 'a clip' : 'no clip'}); a tap-to-skip mid-clip stands it down at once — the veil off, the rows the engine's, nothing held`,
+         fbk.every((x) => !x.ready && x.drawn === 0 && x.classicCalls === 1 && x.veilPeak === 0 && x.stolenAtEnd && x.sameAsLive && x.left && x.early === 0) &&
+         red.classic === 0 && !red.clip && J(red.shown) === J(red.live) && red.veil !== '0.45' && sk.ready && sk.veilEnd === '0' && sk.sameAsLive && sk.stolenAtEnd && sk.left && sk.lastCell < sk.nC - 1,
+         J({ fbk: fbk.map((x) => Object.assign({}, x, { G: undefined, sc: undefined })), red, sk: Object.assign({}, sk, { G: undefined, sc: undefined }) }));
+      // E12 · the edge cases (batch 3): nothing to steal; the caster's row full (the landing slot past the board's edge); the stolen Unit's revival heard by an enemy Simhika (onUnitRevive after the event); the cast as the last play before a pass
+      const e12 = {};
+      { const sc = scene(0); const G = sc.G; G.lastKillThisRound = null; const legal = sw.playableIndices(G, 0);   // nothing to steal: the engine will not let the card be played
+        const B = scene(0, { prep: (G2, cast) => { cast.hand = [sw.mkCard(ST.CARD_BY_NAME['Brihaspati'])]; G2.lastMantra = 'sanjivani'; G2.lastKillThisRound = null; cast.faction = 'devas'; } });   // ...and the one road that casts it anyway: Brihaspati repeating it
+        const d0 = draws.length, s0 = spyS.n; sw.runAction(() => sw.playCard(B.G, 0, 0), { actor: 0 }); await until(() => !ST.choreoActive, 20000); await W(80);
+        const evs = B.G.events.slice(-12);
+        e12.nothing = { legal: legal.length, passive: evs.some((e) => e.type === 'passive' && e.abilityName === 'Sanjivani Corruption'), logged: B.G.log.some((l) => /no fallen enemy Unit to steal/.test(l && l.msg)), drawn: draws.length - d0, classic: spyS.n - s0, left: !ST.RE && !ST.choreoActive }; }
+      { const r = await runTheft(0, { casterUnits: ['Tataka', 'Kalanemi', 'Bana Asura', 'Ravana', 'Narakasura', 'Maricha'] });   // six Units: the seventh slot lies past the board's right edge on a phone
+        e12.full = { inside: r.inside, vortexIn: r.vortexIn, early: r.early, turnedAt: r.turnedAt, stolenAtEnd: r.stolenAtEnd, sameAsLive: r.sameAsLive, units: r.G.players[0].units.length }; }
+      { let simU = null; const r = await runTheft(0, { prep: (G2, cast, hit, mk) => { const sim = mk('Simhika'); hit.units.push(sim); simU = sim; }, watch: () => rowSig(0).concat(rowSig(1)) });
+        const sim = r.G.players[1].units.find((u) => u.id === 'simhika'), evs = r.G.events.slice(-12), ti = evs.findIndex((e) => e.type === 'passive' && e.abilityName === 'Sanjivani Corruption'), bi = evs.findIndex((e) => e.type === 'buff' && e.abilityName === 'Simhika');
+        e12.simhika = { order: ti >= 0 && bi > ti, power: sim ? sim.power : null, base: sim ? sim.base : null, early: r.early, turnedAt: r.turnedAt, sameAsLive: r.sameAsLive && J([...sw.document.querySelectorAll('#ounits .bc[data-uid]')].map((el) => el.dataset.uid)) === J(r.G.players[1].units.map((u) => String(u.uid))), left: r.left }; }
+      { const r = await runTheft(0, { prep: (G2, cast, hit) => { hit.passed = true; } });   // the opponent has passed: the theft is the caster's last play before its own pass ends the round
+        const G = r.G, before = G.roundHistory.length; sw.runAction(() => sw.pass(G, 0), { actor: 0 }); await until(() => !ST.choreoActive, 30000); await W(200);
+        const h = G.roundHistory[G.roundHistory.length - 1];
+        e12.beforePass = { early: r.early, turnedAt: r.turnedAt, stolenAtEnd: r.stolenAtEnd, roundEnded: G.roundHistory.length === before + 1, counted: h ? h.t0 >= r.sc.victim.base : false, left: !ST.RE && !ST.choreoActive }; }
+      ok(`E12 · THE EDGE CASES (batch 3): NOTHING TO STEAL — the engine will not let the card be played (${e12.nothing.legal} legal plays) and the one road that casts it anyway (Brihaspati repeating it) finds no fallen enemy Unit: no "stolen" event, so no clip, no classic, no held play — only the engine's log line; THE CASTER'S ROW FULL (${e12.full.units} Units: the landing slot past the board's edge) — the plate still whole inside the board, the vortex in the losing half, the Unit arriving on the beat at the row's end; AN ON-REVIVE EFFECT (an enemy Simhika, +2 when an enemy Unit is revived — onUnitRevive runs after the "stolen" event) — its buff lands on its own beat after the theft (Simhika ${e12.simhika.power}), the rows the engine's at the end; THE LAST PLAY BEFORE A PASS — the theft lands on its beat, the pass then ends the round with the stolen Unit counted`,
+         e12.nothing.legal === 0 && !e12.nothing.passive && e12.nothing.logged && e12.nothing.drawn === 0 && e12.nothing.classic === 0 && e12.nothing.left &&
+         e12.full.inside && e12.full.vortexIn && e12.full.early === 0 && e12.full.turnedAt === 52 && e12.full.stolenAtEnd && e12.full.sameAsLive && e12.full.units === 7 &&
+         e12.simhika.order && e12.simhika.power === e12.simhika.base + 2 && e12.simhika.early === 0 && e12.simhika.turnedAt === 52 && e12.simhika.sameAsLive && e12.simhika.left &&
+         e12.beforePass.early === 0 && e12.beforePass.turnedAt === 52 && e12.beforePass.stolenAtEnd && e12.beforePass.roundEnded && e12.beforePass.counted && e12.beforePass.left, J(e12));
+      ok('  …those pages ran clean', MS.errs.length === 0 && MR.errs.length === 0, MS.errs.concat(MR.errs).slice(0, 3).join(' | '));
+    }
   })();
 }
 
 Promise.resolve(pending).catch((e) => { fail++; console.log('  ✖ section 4 threw: ' + (e && e.stack || e)); }).then(() => {
+  if (GCS.mode === 'verify') console.log('· DY_RE_GCS=verify: ' + GCS.calls + ' remembered .zbody lookups (' + GCS.misses + ' first-time), ' + GCS.compared + ' property answers compared with jsdom\'s own, ' + GCS.diffs.length + ' different' + (GCS.diffs.length ? ' ' + JSON.stringify(GCS.diffs.slice(0, 3)) : ''));
   console.log('\n' + (fail === 0 ? '✓ ALL ' + pass + ' ROUND-END CHECKS PASS' : '✖ ' + fail + ' FAILURES / ' + pass + ' passed'));
   process.exit(fail === 0 ? 0 : 1);   // the page's own intervals would keep node alive
 });

@@ -338,6 +338,37 @@ E1_CAP = 3072 * 1536 * 4   # the effect layer's hi-rung class (LAB-19)
 E1_HI_CAP = E1_CAP * 9 // 4   # REBUILD FINAL ruling 5 (owner, 2026-11-25 23:29): the LARGE-SCREEN set, x1.5 each way — a ruled exception to the 18 MB cap, for large screens only (never a phone)
 for _b in ("agneyastra", "pavamana", "kavacha", "nagastra", "tamasa"):   # FINAL ruling 5: the large-screen set; NO-CUT ruling (2026-11-26): + the regenerated Nagastra and Tamasa
     EFFECTS[_b + "_hi"] = dict(EFFECTS[_b], label=EFFECTS[_b]["label"] + " (large-screen set, x1.5)", cell_px="base*1.5", rung="hi")
+# WAVE1-CLIPS-1 · BATCH 3 (owner rulings, 21 Dec 2026) — SANJIVANI CORRUPTION, THE THEFT CLIP: ONE CLIP PER SEAT, BOTH UPRIGHT. The theft crosses the
+# board — a vortex over the side that loses the Unit, a pod/card frame on the side that takes it — so it cannot be mirrored or rotated for the other seat
+# without hanging the pod upside down (ruling 4, withdrawn). The owner made a second clip for the top seat. Each pack is the WHOLE frame (nothing cropped),
+# its cell at the size measured in stage 1/1d, with the packer-input repairs ruled for its source (the owner's files are never edited):
+#   the bottom seat (sanjivani): a 200 px smoothstep fade at the left edge (the vortex is cut there from ~f018), 1916 -> 1920 padded with black,
+#       the last 6 frames faded to black (all 97 play); beat f052 (the pod is whole; the beam first touches the frame at f039, the pod closes at f050).
+#   the top seat (sanjivani_opp): 200 px smoothstep fades at the two straight cuts inside the picture (column 99/100, row 981/982), a 4-frame fade-in
+#       (all 121 play); beat f065 (the light that runs round the card frame has closed the outline: all four sides evenly lit).
+# Then the mid-tone lift (gamma 0.6) on every channel. The placement fields (manifest "theft") are measured here: the pod/frame point the player aims at
+# the landing slot, and the clip row that sits on the board's middle line on a phone.
+EFFECTS["sanjivani"] = {"kind": "theft-clip", "label": "Sanjivani Corruption (the bottom seat casts)", "clip": "sanjivani_corruption/sanjivani_corruption.mp4", "card_id": "sanjivani",
+              "clip_sha256": "5bc148e2d7795dd9b83eaedeabec09af40be7dc66429cbeb0216b7b9626c017e", "frames": 97, "src_size": (1916, 1080), "pad_x": 2,
+              "impact": 52, "impact_why": "owner ruling 6 (21 Dec 2026): f052, the pod is whole (measured: the beam first touches the card frame at f039, the pod closes at f050, f052 is the first frame with it full)",
+              "cell": (289, 163), "fade_in": 0, "fade_tail": 6, "edge_fades": {"left": 200}, "lift": 0.6,
+              "aim": (1334, 552), "mid_row": 471, "vortex_cols": (0, 380), "mid_edge": "bottom",
+              "aim_why": "the card frame / pod centre (measured on the empty frame and the formed pod)",
+              "mid_why": "the vortex's lowest lit row over every frame (its glow in f036-f042, as the ribbon leaves the disc): the middle line sits there, so the vortex is wholly in the losing half",
+              "contract": {"trigger": "passive", "abilityName": "Sanjivani Corruption", "anchor": "theft", "veil": 0.45, "castSound": "sfx_mantra", "impactSound": None,
+                           "castHitStopMs": 0, "castHoldMs": 52 * 1000 / 24, "flightMs": 0, "crackAfterMs": 0, "destroyDwellMs": 0, "exitKind": "none", "awaited": False}}
+EFFECTS["sanjivani_opp"] = {"kind": "theft-clip", "label": "Sanjivani Corruption (the top seat casts)", "clip": "sanjivani_corruption/sanjivani_corruption_ai.mp4", "card_id": "sanjivani",
+              "clip_sha256": "8adb25c984d3483f066756a1a4fdd11024ff7dddaee0d860ab7ded23104dd1bd", "frames": 121, "src_size": (1920, 1080), "pad_x": 0,
+              "impact": 65, "impact_why": "owner ruling (21 Dec 2026): f065, the light running round the card frame has closed the outline (right side lit by f046, the top f047-f055, the left f055-f065)",
+              "cell": (253, 142), "fade_in": 4, "fade_tail": 0, "edge_fades": {"cut_x": (100, 200), "cut_y": (981, 200)}, "lift": 0.6,
+              "aim": (1285, 361), "mid_row": 539, "vortex_cols": (0, 420), "mid_edge": "top",
+              "aim_why": "the card frame's centre (its outline runs x 1188-1382, y 171-552)",
+              "mid_why": "the vortex disc's highest lit row over every frame (f036): the middle line sits there, so the vortex is wholly in the losing half",
+              "contract": {"trigger": "passive", "abilityName": "Sanjivani Corruption", "anchor": "theft", "veil": 0.45, "veilOut": [72, 108], "castSound": "sfx_mantra", "impactSound": None,
+                           "castHitStopMs": 0, "castHoldMs": 65 * 1000 / 24, "flightMs": 0, "crackAfterMs": 0, "destroyDwellMs": 0, "exitKind": "none", "awaited": False}}
+EFFECTS["sanjivani_hi"] = dict(EFFECTS["sanjivani"], label="Sanjivani Corruption (the bottom seat, large-screen set)", cell=(433, 244), rung="hi")
+EFFECTS["sanjivani_opp_hi"] = dict(EFFECTS["sanjivani_opp"], label="Sanjivani Corruption (the top seat, large-screen set)", cell=(377, 212), rung="hi")
+
 def e1cap(C): return E1_HI_CAP if C.get("rung") == "hi" else E1_CAP
 def lift_frames(frames, g):   # FINAL ruling 3: raise the mid-tones (gamma g < 1); 0 and 255 stay where they are, so no highlight clips and no pool grows
     lut = np.array([round(255.0 * (i / 255.0) ** g) for i in range(256)], np.uint8); return [lut[f] for f in frames]
@@ -1031,7 +1062,71 @@ def main_vignette(key):
     print("atlas %dx%d \u00b7 %.1f KB \u00b7 decoded %.2f MB of the E1 %.2f MB cap \u00b7 cells %dx%d (cellPx %d) \u00b7 anchor %s" % (
         AW, AH, os.path.getsize(os.path.join(out, "atlas.webp")) / 1024, AW * AH * 4 / 1048576, E1_CAP / 1048576, cw, ch, cell_px, anchor))
 
+def main_theft(key):   # WAVE1-CLIPS-1 batch 3: the theft clip - the whole frame, the ruled input repairs, the lift, one cell size, the shelf atlas
+    C = EFFECTS[key]; clip = os.path.join(LAB, "sources", C["clip"])
+    if not os.path.exists(clip): sys.exit("the source clip is not at " + clip)
+    sha = hashlib.sha256(open(clip, "rb").read()).hexdigest()
+    if sha != C["clip_sha256"]: sys.exit("the source clip's sha256 is not the staged %s - STOP" % C["clip_sha256"])
+    frames, fps = decode(clip); N = len(frames); H, W = frames[0].shape[:2]
+    if N != C["frames"] or (W, H) != tuple(C["src_size"]) or round(fps) != 24: sys.exit("the source is %d frames %dx%d @ %.2f fps, not the staged clip" % (N, W, H, fps))
+    ss = lambda t: (lambda u: u * u * (3 - 2 * u))(np.clip(t, 0.0, 1.0))
+    xs, ys = np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32); E = C["edge_fades"]
+    wx = ss(xs / E["left"]) if "left" in E else (ss((xs - E["cut_x"][0]) / E["cut_x"][1]) if "cut_x" in E else np.ones(W, np.float32))
+    wy = ss((E["cut_y"][0] - ys) / E["cut_y"][1]) if "cut_y" in E else np.ones(H, np.float32)
+    lut = np.array([round(255.0 * (i / 255.0) ** C["lift"]) for i in range(256)], np.uint8)
+    n_in, n_tail = C["fade_in"], C["fade_tail"]; fades = {}
+    for k in range(n_in): fades[k] = round((k + 1) / float(n_in + 1), 4)
+    for k in range(n_tail): i = N - n_tail + k; fades[i] = round((N - 1 - i) / float(n_tail), 4)
+    px = C["pad_x"]; FW = W + 2 * px; cw, ch = C["cell"]; s = cw / float(FW)
+    if round(1080 * s) != ch: sys.exit("cell %dx%d is not the frame's aspect" % (cw, ch))
+    cells = []; vx0, vx1 = C["vortex_cols"]; vor = np.zeros((H, W + 2 * C["pad_x"]), bool)
+    for i in range(N):
+        f = frames[i].astype(np.float32) * wy[:, None, None] * wx[None, :, None] * fades.get(i, 1.0)
+        if px: f = np.pad(f, ((0, 0), (px, px), (0, 0)))
+        f = lut[np.clip(f + 0.5, 0, 255).astype(np.uint8)]
+        v = f.astype(np.int16)   # the vortex is measured on the frame exactly as packed (repaired, faded, padded, lifted), columns counted in the packed frame
+        cy_ = (v[..., 1] > v[..., 0] * 1.3) & (v[..., 1] > v[..., 2] * 0.8) & (v.mean(axis=2) > 60); cy_[:, :vx0] = False; cy_[:, vx1:] = False; vor |= cy_
+        cells.append((i, Image.fromarray(f, "RGB").resize((cw, ch), Image.LANCZOS)))
+    vr = np.where(vor.sum(axis=1) >= 6)[0]; vc = np.where(vor.sum(axis=0) >= 6)[0]
+    VB = (int(vc.min()), int(vr.min()), int(vc.max()), int(vr.max()))   # source px: the vortex's lit extent over every frame (cyan, luminance > 60, rows/columns with >= 6 such pixels)
+    if (VB[3] if C["mid_edge"] == "bottom" else VB[1]) != C["mid_row"]: sys.exit("the vortex's measured %s row %d is not the ruled middle row %d - STOP" % (C["mid_edge"], VB[3] if C["mid_edge"] == "bottom" else VB[1], C["mid_row"]))
+    x, y, rowh, placed = PAD, PAD, 0, []
+    for i, c in cells:
+        if x + c.width + PAD > 4096: x, y, rowh = PAD, y + rowh + PAD, 0
+        placed.append((i, c, x, y)); x += c.width + PAD; rowh = max(rowh, c.height)
+    AW = max(p[2] + p[1].width for p in placed) + PAD; AH = max(p[3] + p[1].height for p in placed) + PAD; CAP = e1cap(C)
+    if AW > 4096 or AH > 4096: sys.exit("atlas %dx%d exceeds 4096" % (AW, AH))
+    if AW * AH * 4 > CAP: sys.exit("atlas %dx%d decodes to %.2f MB, past the E1 cap" % (AW, AH, AW * AH * 4 / 1048576))
+    atlas = Image.new("RGB", (AW, AH), (0, 0, 0))
+    for i, c, cx, cy in placed: atlas.paste(c, (cx, cy))
+    out = os.path.join(LAB, "effects", key); os.makedirs(out, exist_ok=True)
+    atlas.save(os.path.join(out, "atlas.webp"), "WEBP", quality=90, method=6)
+    ax, ay = (C["aim"][0] + px) * s, C["aim"][1] * s
+    manifest = {
+        "cardId": C["card_id"], "class": "effect-clip", "version": 1,
+        "source": "Kling clip %s (sha256 %s\u2026, %d frames @ %d fps, %dx%d, black ground) \u2014 kept f000\u2013f%03d, the whole clip; packed by tools/make_effect_from_clip.py" % (os.path.basename(clip), sha[:12], N, round(fps), W, H, N - 1),
+        "atlas": "atlas.webp", "atlasSize": {"w": AW, "h": AH}, "channels": "rgb", "blend": "add", "alpha": "luminance",
+        "fps": round(fps), "timing": "native", "cellPx": max(cw, ch), "cellSize": {"w": cw, "h": ch},
+        "cells": [{"name": "f%03d" % i, "src": i, "x": cx, "y": cy, "w": c.width, "h": c.height} for i, c, cx, cy in placed],
+        "impact": C["impact"], "anchor": {"x": round(ax, 1), "y": round(ay, 1)},
+        **({"rung": "hi"} if C.get("rung") == "hi" else {}), "lift": C["lift"],
+        "theft": {"aim": {"x": round(ax, 1), "y": round(ay, 1)}, "midRow": round((C["mid_row"] + (1 if C["mid_edge"] == "bottom" else 0)) * s, 2),   # the line sits on the vortex's EDGE: below its lowest lit row (bottom seat), on its highest (top seat) "aimWhy": C["aim_why"], "midWhy": C["mid_why"],
+                  "vortexBox": {"x0": round(VB[0] * s, 2), "y0": round(VB[1] * s, 2), "x1": round((VB[2] + 1) * s, 2), "y1": round((VB[3] + 1) * s, 2), "src": list(VB), "cols": list(C["vortex_cols"]),
+                                "rule": "the vortex's lit extent over every frame (cyan, luminance > 60 after the lift, rows/columns with >= 6 such pixels, inside its columns of the packed frame), cell px; the losing half must hold it"},
+                  "rule": "WAVE1-CLIPS-1 batch 3 (owner rulings, 21 Dec 2026): ONE CLIP PER SEAT, both upright. The plate is drawn at fit (the whole picture inside the board). On a wide board the aim point (the pod / card frame) sits on the landing slot - the end of the caster's row - slid only as far as keeps the picture whole; on a phone the clip row midRow sits on the board's middle line (the vortex wholly in the losing half) and the aim point goes as near the landing slot as keeps the picture whole. It crosses both halves (this card's exception to the one-half rule)."},
+        "scaleRule": {"feature": "the whole frame, fitted to the board (fit)", "spanSrc": FW, "spanCell": float(cw), "cardWidths": 5.17,
+                      "note": "the theft plate is sized by the BOARD (fit), never by a card or a half; cardWidths is derived commentary only"},
+        "contract": C["contract"],
+        "audit": {"range": [0, N - 1], "droppedHead": None, "droppedTail": None, "impactSrc": C["impact"], "impact": {"rule": "ruled", "why": C["impact_why"]},
+                  "sourceSha256": sha, "box": [0, 0, W, H], "padX": px, "scale": round(s, 5), "edgeFades": {k: list(v) if isinstance(v, tuple) else v for k, v in E.items()},
+                  "fadeIn": [[i, fades[i]] for i in range(n_in)], "fadeTail": [[i, fades[i]] for i in range(N - n_tail, N)],
+                  "decodedBytes": AW * AH * 4, "capBytes": CAP},
+    }
+    with open(os.path.join(out, "manifest.json"), "w") as fh: json.dump(manifest, fh, indent=2); fh.write("\n")
+    print("%s: %d cells %dx%d · impact f%03d · atlas %dx%d · %.1f KB · decoded %.2f MB of %.2f MB · aim %s · midRow %.1f" % (
+        key, N, cw, ch, C["impact"], AW, AH, os.path.getsize(os.path.join(out, "atlas.webp")) / 1024, AW * AH * 4 / 1048576, CAP / 1048576, manifest["anchor"], manifest["theft"]["midRow"]))
+
 if __name__ == "__main__":
     k = sys.argv[1] if len(sys.argv) > 1 else "vajra"
     kind = EFFECTS.get(k, {}).get("kind")
-    main_chain2(k) if kind == "chain2" else main_chain(k) if kind == "chain" else main_chain_clip(k) if kind == "chain-clip" else main_vignette(k) if kind == "vignette-clip" else main(k)
+    main_chain2(k) if kind == "chain2" else main_chain(k) if kind == "chain" else main_chain_clip(k) if kind == "chain-clip" else main_vignette(k) if kind == "vignette-clip" else main_theft(k) if kind == "theft-clip" else main(k)
