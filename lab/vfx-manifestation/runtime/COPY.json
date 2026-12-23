@@ -2,9 +2,9 @@
   "what": "the VFX runtime and one effect's assets, copied from the live game into the lab (VFX-LAB-1)",
   "source": {
     "file": "index.html",
-    "gameCommit": "88466aaaff957609ccbb6f495dd787610a3dc25e",
-    "startLine": 11136,
-    "endLine": 11871,
+    "gameCommit": "42dcf52235c475e3f9139993df51215687c393ba",
+    "startLine": 11143,
+    "endLine": 11878,
     "lines": 736,
     "sha256": "a9a77c90e5d9f1369fd6e09c258344cd2ba10974feadbfde454744d305bd39ce"
   },
@@ -101,11 +101,11 @@
     {
       "from": "assets/cards/Vanaras_Hero_Bali_P9_rLegendary.png",
       "to": "art/Vanaras_Hero_Bali_P9_rLegendary.png",
-      "bytes": 3204670,
-      "sha256": "509c690ad4e18cd22e0296b5f2d6ff4125c6ce0e64d5c0709f62b85c87d7c258",
+      "bytes": 525113,
+      "sha256": "699ca6fc66fdb3bf8563cdf21022b232aaede45d2456f46687cb522e2831fac0",
       "px": {
-        "w": 1024,
-        "h": 1536
+        "w": 750,
+        "h": 1050
       }
     },
     {
